@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 import com.newbible.app.data.AppPreferences
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -38,6 +39,7 @@ import com.newbible.app.data.CatholicBookCatalog
 import com.newbible.app.data.EnglishBookNames
 
 private val Olive = Color(0xFF858C65)
+private val Accent: Color @Composable get() = MaterialTheme.colorScheme.primary
 private val Ink: Color @Composable get() = MaterialTheme.colorScheme.onBackground
 private val Paper: Color @Composable get() = MaterialTheme.colorScheme.background
 private val Muted: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
@@ -67,6 +69,7 @@ fun NewBibleApp() {
             primary = Color(0xFFA8B18A),
             background = Color(0xFF171914),
             surface = Color(0xFF22251F),
+            surfaceVariant = Color(0xFF292D25),
             onBackground = Color(0xFFECEDE7),
             onSurface = Color(0xFFECEDE7),
             onSurfaceVariant = Color(0xFFAAADA1),
@@ -75,115 +78,142 @@ fun NewBibleApp() {
             primary = Olive,
             background = Color.White,
             surface = Color.White,
+            surfaceVariant = Color(0xFFF5F6F0),
             onBackground = Color(0xFF20211D),
             onSurface = Color(0xFF20211D),
             onSurfaceVariant = Color(0xFF898A81),
             outlineVariant = Color(0xFFECEDE7)
         )
     ) {
-        Box(Modifier.fillMaxSize().background(Paper)) {
-            Box(Modifier.fillMaxSize().hazeSource(hazeState)) {
-                when (selectedTab) {
-                    0 -> HomeScreen()
-                    1 -> when {
-                        selectedBook == null -> BibleLibraryScreen { selectedBook = it }
-                        selectedChapter == 0 -> ChapterSelectionScreen(
-                            book = selectedBook!!,
-                            onBack = { selectedBook = null },
-                            onChapterClick = { selectedChapter = it }
+        Surface(Modifier.fillMaxSize(), color = Paper, contentColor = Ink) {
+            Box(Modifier.fillMaxSize()) {
+                Box(Modifier.fillMaxSize().hazeSource(hazeState)) {
+                    when (selectedTab) {
+                        0 -> HomeScreen()
+                        1 -> when {
+                            selectedBook == null -> BibleLibraryScreen { selectedBook = it }
+                            selectedChapter == 0 -> ChapterSelectionScreen(
+                                book = selectedBook!!,
+                                onBack = { selectedBook = null },
+                                onChapterClick = { selectedChapter = it }
+                            )
+                            else -> BibleReaderScreen(
+                                book = selectedBook!!,
+                                chapter = selectedChapter,
+                                onBack = { selectedChapter = 0 }
+                            )
+                        }
+                        4 -> SettingsScreen(
+                            darkMode = darkMode,
+                            onDarkModeChange = {
+                                scope.launch { preferences.setDarkMode(it) }
+                            }
                         )
-                        else -> BibleReaderScreen(
-                            book = selectedBook!!,
-                            chapter = selectedChapter,
-                            onBack = { selectedChapter = 0 }
+                        else -> PlaceholderScreen(
+                            listOf("Home", "Bible", "Search", "Library", "Settings")[selectedTab]
                         )
                     }
-                    4 -> SettingsScreen(
-                        darkMode = darkMode,
-                        onDarkModeChange = {
-                            scope.launch { preferences.setDarkMode(it) }
-                        }
-                    )
-                    else -> PlaceholderScreen(
-                        listOf("Home", "Bible", "Search", "Library", "Settings")[selectedTab]
-                    )
                 }
+                FloatingNavigation(
+                    hazeState = hazeState,
+                    darkMode = darkMode,
+                    selectedTab = selectedTab,
+                    onSelect = {
+                        selectedTab = it
+                        selectedBook = null
+                        selectedChapter = 0
+                    },
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
             }
-            FloatingNavigation(
-                hazeState = hazeState,
-                selectedTab = selectedTab,
-                onSelect = {
-                    selectedTab = it
-                    selectedBook = null
-                    selectedChapter = 0
-                },
-                modifier = Modifier.align(Alignment.BottomCenter)
-            )
         }
     }
 }
 @Composable
 fun FloatingNavigation(
     hazeState: HazeState,
+    darkMode: Boolean,
     selectedTab: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val labels = listOf("Home", "Bible", "Search", "Library", "Settings")
     val icons = listOf("⌂", "▤", "⌕", "♡", "⚙")
+    val scheme = MaterialTheme.colorScheme
+    val dark = darkMode
+    val glassTint = scheme.surface.copy(alpha = if (dark) 0.68f else 0.58f)
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 17.dp, vertical = 14.dp)
+            .padding(horizontal = 18.dp, vertical = 14.dp)
+            .shadow(22.dp, RoundedCornerShape(32.dp))
             .hazeEffect(
                 state = hazeState,
                 style = HazeStyle(
-                    backgroundColor = Color.White.copy(alpha = 0.10f),
-                    tints = listOf(HazeTint(Color.White.copy(alpha = 0.12f))),
-                    blurRadius = 24.dp,
-                    noiseFactor = 0.08f
+                    backgroundColor = scheme.surface,
+                    tints = listOf(HazeTint(glassTint)),
+                    blurRadius = 32.dp,
+                    noiseFactor = 0.12f
                 )
             )
-            .background(
-                Color.White.copy(alpha = 0.12f),
-                RoundedCornerShape(28.dp)
+            .background(glassTint, RoundedCornerShape(32.dp))
+            .border(
+                1.dp,
+                scheme.onSurface.copy(alpha = if (dark) 0.16f else 0.12f),
+                RoundedCornerShape(32.dp)
             )
-            .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(28.dp)),
+            .padding(horizontal = 5.dp, vertical = 7.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
         labels.forEachIndexed { index, label ->
             val selected = selectedTab == index
             val tint by animateColorAsState(
-                if (selected) Olive else Muted,
+                if (selected) scheme.primary else scheme.onSurfaceVariant,
                 label = "navigationTint"
             )
 
-            Column(
+            Box(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(horizontal = 3.dp)
-                    .background(
-                        if (selected) Olive.copy(alpha = 0.13f)
-                        else Color.Transparent,
-                        RoundedCornerShape(17.dp)
-                    )
+                    .padding(horizontal = 2.dp)
+                    .clip(RoundedCornerShape(22.dp))
                     .clickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
-                    ) { onSelect(index) }
-                    .padding(vertical = 7.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) { onSelect(index) },
+                contentAlignment = Alignment.Center
             ) {
-                Text(icons[index], fontSize = 21.sp, color = tint)
-                Text(
-                    label,
-                    fontSize = 9.sp,
-                    color = tint,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
-                )
+                if (selected) {
+                    Box(
+                        Modifier
+                            .size(width = 58.dp, height = 48.dp)
+                            .background(
+                                scheme.primary.copy(alpha = if (dark) 0.22f else 0.13f),
+                                RoundedCornerShape(19.dp)
+                            )
+                            .border(
+                                1.dp,
+                                scheme.primary.copy(alpha = 0.16f),
+                                RoundedCornerShape(19.dp)
+                            )
+                    )
+                }
+
+                Column(
+                    modifier = Modifier.padding(vertical = 5.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                ) {
+                    Text(icons[index], fontSize = 21.sp, color = tint)
+                    Text(
+                        label,
+                        fontSize = 9.sp,
+                        color = tint,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                    )
+                }
             }
         }
     }
@@ -210,7 +240,7 @@ fun HomeScreen() {
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 3.sp,
-                    color = Olive
+                    color = Accent
                 )
                 Text(
                     "A Bible for every day",
@@ -222,11 +252,11 @@ fun HomeScreen() {
             Box(
                 modifier = Modifier
                     .size(43.dp)
-                    .background(Olive.copy(alpha = 0.10f), CircleShape)
-                    .border(1.dp, Olive.copy(alpha = 0.13f), CircleShape),
+                    .background(Accent.copy(alpha = 0.12f), CircleShape)
+                    .border(1.dp, Accent.copy(alpha = 0.18f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Text("☼", fontSize = 23.sp, color = Olive)
+                Text("☼", fontSize = 23.sp, color = Accent)
             }
         }
 
@@ -253,12 +283,12 @@ fun HomeScreen() {
                     .fillMaxWidth()
                     .shadow(12.dp, RoundedCornerShape(25.dp))
                     .background(
-                        Color(0xFFF5F6F0),
+                        MaterialTheme.colorScheme.surfaceVariant,
                         RoundedCornerShape(25.dp)
                     )
                     .border(
                         1.dp,
-                        Color.White,
+                        MaterialTheme.colorScheme.outlineVariant,
                         RoundedCornerShape(25.dp)
                     )
                     .padding(23.dp)
@@ -269,7 +299,7 @@ fun HomeScreen() {
                         fontSize = 9.sp,
                         letterSpacing = 2.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Olive
+                        color = Accent
                     )
 
                     Text(
@@ -280,7 +310,7 @@ fun HomeScreen() {
                         color = Ink
                     )
 
-                    HorizontalDivider(color = Olive.copy(alpha = 0.18f))
+                    HorizontalDivider(color = Accent.copy(alpha = 0.18f))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -292,7 +322,7 @@ fun HomeScreen() {
                             fontSize = 11.sp,
                             color = Muted
                         )
-                        Text("✦", fontSize = 18.sp, color = Olive)
+                        Text("✦", fontSize = 18.sp, color = Accent)
                     }
                 }
             }
@@ -324,7 +354,7 @@ fun HomeScreen() {
                     )
                 }
 
-                Text("→", fontSize = 25.sp, color = Olive)
+                Text("→", fontSize = 25.sp, color = Accent)
             }
         }
 
@@ -347,7 +377,7 @@ fun ExploreCard(
 ) {
     Column(
         modifier = modifier
-            .background(Color(0xFFF8F8F5), RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(20.dp))
             .border(1.dp, Line, RoundedCornerShape(20.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp)
@@ -420,7 +450,7 @@ fun ChapterSelectionScreen(
     onChapterClick: (Int) -> Unit
 ) {
     Column(Modifier.fillMaxSize().padding(24.dp)) {
-        Text("‹  All books", color = Olive, modifier = Modifier.clickable(onClick = onBack))
+        Text("‹  All books", color = Accent, modifier = Modifier.clickable(onClick = onBack))
         Spacer(Modifier.height(30.dp))
         Text(book.first, fontSize = 35.sp, fontFamily = FontFamily.Serif)
         Text("${book.second} chapters", fontSize = 13.sp, color = Muted)
@@ -435,7 +465,7 @@ fun ChapterSelectionScreen(
                 Box(
                     modifier = Modifier
                         .aspectRatio(1f)
-                        .background(Olive.copy(alpha = 0.10f), RoundedCornerShape(15.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(15.dp))
                         .clickable { onChapterClick(index + 1) },
                     contentAlignment = Alignment.Center
                 ) {
@@ -458,7 +488,7 @@ fun BibleReaderScreen(
             .verticalScroll(rememberScrollState())
             .padding(25.dp)
     ) {
-        Text("‹  Chapters", color = Olive, modifier = Modifier.clickable(onClick = onBack))
+        Text("‹  Chapters", color = Accent, modifier = Modifier.clickable(onClick = onBack))
         Spacer(Modifier.height(35.dp))
         Text(book.first, fontSize = 17.sp, color = Muted)
         Text("Chapter $chapter", fontSize = 38.sp, fontFamily = FontFamily.Serif)
@@ -487,7 +517,7 @@ fun SectionLabel(text: String) {
         fontSize = 10.sp,
         fontWeight = FontWeight.Bold,
         letterSpacing = 2.sp,
-        color = Olive
+        color = Accent
     )
 }
 
