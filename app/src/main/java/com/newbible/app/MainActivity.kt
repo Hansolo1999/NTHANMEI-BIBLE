@@ -765,6 +765,51 @@ fun SettingsScreen(
 }
 
 @Composable
+fun BibleSearchScreen(onBookClick: (Pair<String, Int>) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    val results = remember(query) {
+        EnglishBookNames.names.mapIndexedNotNull { index, name ->
+            if (name.contains(query.trim(), ignoreCase = true)) {
+                name to CatholicBookCatalog.books[index].chapterCount
+            } else null
+        }
+    }
+
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 30.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text("EXPLORE", fontSize = 11.sp, letterSpacing = 2.sp, color = Muted)
+            Text("Search the Bible", fontSize = 30.sp, fontWeight = FontWeight.SemiBold, color = Ink)
+        }
+
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("Search books") },
+            singleLine = true,
+            shape = RoundedCornerShape(18.dp)
+        )
+
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            results.forEach { (name, chapters) ->
+                BookRow(name, chapters) {
+                    onBookClick(name to chapters)
+                }
+            }
+            if (results.isEmpty()) {
+                Text("No books found.", color = Muted, modifier = Modifier.padding(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
 fun LibraryScreen(database: BibleDatabase, onOpenChapter: (Pair<String, Int>, Int) -> Unit) {
     val scope = rememberCoroutineScope()
     var history by remember { mutableStateOf<List<ReadingHistoryEntity>>(emptyList()) }
