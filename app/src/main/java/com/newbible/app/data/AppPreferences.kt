@@ -1,0 +1,37 @@
+package com.newbible.app.data
+
+import android.content.Context
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+private val Context.dataStore by preferencesDataStore(name = "app_preferences")
+
+class AppPreferences(private val context: Context) {
+
+    private val appLanguageKey = stringPreferencesKey("app_language")
+    private val bibleTranslationKey = stringPreferencesKey("bible_translation")
+
+    val appLanguage: Flow<String> = context.dataStore.data.map {
+        it[appLanguageKey] ?: "en"
+    }
+
+    val bibleTranslation: Flow<String> = context.dataStore.data.map {
+        it[bibleTranslationKey] ?: "NRSV-CE"
+    }
+
+    suspend fun setAppLanguage(language: String) {
+        require(language in listOf("en", "rong"))
+        context.dataStore.edit {
+            it[appLanguageKey] = language
+        }
+    }
+
+    suspend fun setBibleTranslation(translation: String) {
+        context.dataStore.edit {
+            it[bibleTranslationKey] = translation
+        }
+    }
+}
