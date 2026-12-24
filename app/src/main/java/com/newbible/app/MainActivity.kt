@@ -1,5 +1,5 @@
-import androidx.compose.foundation.interaction.MutableInteractionSource
 package com.newbible.app
+import androidx.compose.foundation.interaction.MutableInteractionSource
 
 
 
