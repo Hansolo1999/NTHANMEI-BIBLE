@@ -12,6 +12,9 @@ import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
+import com.newbible.app.data.AppPreferences
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -35,11 +38,11 @@ import com.newbible.app.data.CatholicBookCatalog
 import com.newbible.app.data.EnglishBookNames
 
 private val Olive = Color(0xFF858C65)
-private val Ink = Color(0xFF20211D)
-private val Paper = Color(0xFFFFFFFF)
-private val Muted = Color(0xFF898A81)
-private val Line = Color(0xFFECEDE7)
-private val Glass = Color(0xF2FFFFFF)
+private val Ink: Color @Composable get() = MaterialTheme.colorScheme.onBackground
+private val Paper: Color @Composable get() = MaterialTheme.colorScheme.background
+private val Muted: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+private val Line: Color @Composable get() = MaterialTheme.colorScheme.outlineVariant
+private val Glass: Color @Composable get() = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,54 +53,62 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun NewBibleApp() {
+    val context = LocalContext.current
+    val preferences = remember { AppPreferences(context) }
+    val darkMode by preferences.darkMode.collectAsState(initial = false)
+    val scope = rememberCoroutineScope()
     val hazeState = rememberHazeState()
     var selectedTab by remember { mutableIntStateOf(0) }
     var selectedBook by remember { mutableStateOf<Pair<String, Int>?>(null) }
     var selectedChapter by remember { mutableIntStateOf(0) }
 
     MaterialTheme(
-        colorScheme = lightColorScheme(
+        colorScheme = if (darkMode) darkColorScheme(
+            primary = Color(0xFFA8B18A),
+            background = Color(0xFF171914),
+            surface = Color(0xFF22251F),
+            onBackground = Color(0xFFECEDE7),
+            onSurface = Color(0xFFECEDE7),
+            onSurfaceVariant = Color(0xFFAAADA1),
+            outlineVariant = Color(0xFF3A3D34)
+        ) else lightColorScheme(
             primary = Olive,
-            background = Paper,
-            surface = Paper,
-            onBackground = Ink,
-            onSurface = Ink
+            background = Color.White,
+            surface = Color.White,
+            onBackground = Color(0xFF20211D),
+            onSurface = Color(0xFF20211D),
+            onSurfaceVariant = Color(0xFF898A81),
+            outlineVariant = Color(0xFFECEDE7)
         )
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Paper)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .hazeSource(hazeState)
-            ) {
+        Box(Modifier.fillMaxSize().background(Paper)) {
+            Box(Modifier.fillMaxSize().hazeSource(hazeState)) {
                 when (selectedTab) {
                     0 -> HomeScreen()
                     1 -> when {
-                        selectedBook == null ->
-                            BibleLibraryScreen { selectedBook = it }
-                        selectedChapter == 0 ->
-                            ChapterSelectionScreen(
-                                book = selectedBook!!,
-                                onBack = { selectedBook = null },
-                                onChapterClick = { selectedChapter = it }
-                            )
-                        else ->
-                            BibleReaderScreen(
-                                book = selectedBook!!,
-                                chapter = selectedChapter,
-                                onBack = { selectedChapter = 0 }
-                            )
+                        selectedBook == null -> BibleLibraryScreen { selectedBook = it }
+                        selectedChapter == 0 -> ChapterSelectionScreen(
+                            book = selectedBook!!,
+                            onBack = { selectedBook = null },
+                            onChapterClick = { selectedChapter = it }
+                        )
+                        else -> BibleReaderScreen(
+                            book = selectedBook!!,
+                            chapter = selectedChapter,
+                            onBack = { selectedChapter = 0 }
+                        )
                     }
+                    4 -> SettingsScreen(
+                        darkMode = darkMode,
+                        onDarkModeChange = {
+                            scope.launch { preferences.setDarkMode(it) }
+                        }
+                    )
                     else -> PlaceholderScreen(
                         listOf("Home", "Bible", "Search", "Library", "Settings")[selectedTab]
                     )
                 }
             }
-
             FloatingNavigation(
                 hazeState = hazeState,
                 selectedTab = selectedTab,
@@ -111,7 +122,6 @@ fun NewBibleApp() {
         }
     }
 }
-
 @Composable
 fun FloatingNavigation(
     hazeState: HazeState,
@@ -479,6 +489,30 @@ fun SectionLabel(text: String) {
         letterSpacing = 2.sp,
         color = Olive
     )
+}
+
+@Composable
+fun SettingsScreen(
+    darkMode: Boolean,
+    onDarkModeChange: (Boolean) -> Unit
+) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)
+    ) {
+        Text("Settings", fontSize = 34.sp, fontFamily = FontFamily.Serif, color = Ink)
+        Spacer(Modifier.height(32.dp))
+        Row(
+            Modifier.fillMaxWidth().padding(vertical = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text("Dark theme", fontSize = 16.sp, color = Ink)
+                Text("Use a darker appearance", fontSize = 13.sp, color = Muted)
+            }
+            Switch(checked = darkMode, onCheckedChange = onDarkModeChange)
+        }
+    }
 }
 
 @Composable
