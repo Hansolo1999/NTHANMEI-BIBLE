@@ -3,17 +3,20 @@ package com.newbible.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -24,8 +27,10 @@ import com.newbible.app.data.EnglishBookNames
 
 private val Olive = Color(0xFF858C65)
 private val Ink = Color(0xFF20211D)
-private val Paper = Color.White
-private val Muted = Color(0xFF858585)
+private val Paper = Color(0xFFFFFFFF)
+private val Muted = Color(0xFF898A81)
+private val Line = Color(0xFFECEDE7)
+private val Glass = Color(0xF2FFFFFF)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,109 +54,274 @@ fun NewBibleApp() {
             onSurface = Ink
         )
     ) {
-        Scaffold(
-            containerColor = Paper,
-            bottomBar = {
-                NavigationBar(
-                    containerColor = Color.White.copy(alpha = 0.90f),
-                    tonalElevation = 0.dp
-                ) {
-                    val tabs = listOf("Home", "Bible", "Search", "Library", "Settings")
-                    val icons = listOf("⌂", "▤", "⌕", "♡", "⚙")
-
-                    tabs.forEachIndexed { index, tab ->
-                        NavigationBarItem(
-                            selected = selectedTab == index,
-                            onClick = { selectedTab = index },
-                            icon = { Text(icons[index], fontSize = 21.sp) },
-                            label = { Text(tab, fontSize = 10.sp) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = Olive,
-                                selectedTextColor = Olive,
-                                indicatorColor = Olive.copy(alpha = 0.12f),
-                                unselectedIconColor = Muted,
-                                unselectedTextColor = Muted
-                            )
-                        )
-                    }
-                }
-            }
-        ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Paper)
+        ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(padding)
+                    .padding(bottom = 96.dp)
             ) {
                 when (selectedTab) {
                     0 -> HomeScreen()
                     1 -> when {
-                        selectedBook == null -> BibleLibraryScreen(
-                            onBookClick = { selectedBook = it }
-                        )
-                        selectedChapter == 0 -> ChapterSelectionScreen(
-                            book = selectedBook!!,
-                            onBack = { selectedBook = null },
-                            onChapterClick = { selectedChapter = it }
-                        )
-                        else -> BibleReaderScreen(
-                            book = selectedBook!!,
-                            chapter = selectedChapter,
-                            onBack = { selectedChapter = 0 }
-                        )
+                        selectedBook == null ->
+                            BibleLibraryScreen { selectedBook = it }
+                        selectedChapter == 0 ->
+                            ChapterSelectionScreen(
+                                book = selectedBook!!,
+                                onBack = { selectedBook = null },
+                                onChapterClick = { selectedChapter = it }
+                            )
+                        else ->
+                            BibleReaderScreen(
+                                book = selectedBook!!,
+                                chapter = selectedChapter,
+                                onBack = { selectedChapter = 0 }
+                            )
                     }
-                    else -> PlaceholderScreen(tabsName(selectedTab))
+                    else -> PlaceholderScreen(
+                        listOf("Home", "Bible", "Search", "Library", "Settings")[selectedTab]
+                    )
                 }
             }
+
+            FloatingNavigation(
+                selectedTab = selectedTab,
+                onSelect = {
+                    selectedTab = it
+                    selectedBook = null
+                    selectedChapter = 0
+                },
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
         }
     }
 }
 
-private fun tabsName(index: Int) =
-    listOf("Home", "Bible", "Search", "Library", "Settings")[index]
+@Composable
+fun FloatingNavigation(
+    selectedTab: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val labels = listOf("Home", "Bible", "Search", "Library", "Settings")
+    val icons = listOf("⌂", "▤", "⌕", "♡", "⚙")
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 17.dp, vertical = 14.dp)
+            .shadow(18.dp, RoundedCornerShape(28.dp))
+            .background(Glass, RoundedCornerShape(28.dp))
+            .border(1.dp, Color.White, RoundedCornerShape(28.dp))
+            .padding(horizontal = 5.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        labels.forEachIndexed { index, label ->
+            val selected = selectedTab == index
+            val tint by animateColorAsState(
+                if (selected) Olive else Muted,
+                label = "navigationTint"
+            )
+
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable { onSelect(index) }
+                    .background(
+                        if (selected) Olive.copy(alpha = 0.10f)
+                        else Color.Transparent,
+                        RoundedCornerShape(20.dp)
+                    )
+                    .padding(vertical = 5.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp)
+            ) {
+                Text(
+                    icons[index],
+                    fontSize = 21.sp,
+                    color = tint
+                )
+                Text(
+                    label,
+                    fontSize = 9.sp,
+                    color = tint,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                )
+            }
+        }
+    }
+}
 
 @Composable
 fun HomeScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Paper)
-            .padding(horizontal = 24.dp)
-            .padding(top = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(28.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 25.dp)
+            .padding(top = 34.dp, bottom = 35.dp),
+        verticalArrangement = Arrangement.spacedBy(30.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("NEW BIBLE", fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-            Text("☼", fontSize = 23.sp, color = Olive)
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    "N T H A N M E I",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 3.sp,
+                    color = Olive
+                )
+                Text(
+                    "A Bible for every day",
+                    fontSize = 11.sp,
+                    color = Muted
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .size(43.dp)
+                    .background(Olive.copy(alpha = 0.10f), CircleShape)
+                    .border(1.dp, Olive.copy(alpha = 0.13f), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text("☼", fontSize = 23.sp, color = Olive)
+            }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Good day.", fontSize = 34.sp, fontFamily = FontFamily.Serif, color = Ink)
-            Text("Take a moment with Scripture.", fontSize = 14.sp, color = Muted)
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            SectionLabel("TODAY'S VERSE")
+        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Text(
-                "In the beginning God created the heaven and the earth.",
-                fontSize = 27.sp,
-                lineHeight = 38.sp,
+                "Find a moment\nof stillness.",
+                fontSize = 39.sp,
+                lineHeight = 46.sp,
                 fontFamily = FontFamily.Serif,
                 color = Ink
             )
-            Text("GENESIS 1:1", fontSize = 11.sp, letterSpacing = 1.5.sp, color = Muted)
+            Text(
+                "Spend a little time with the Word.",
+                fontSize = 14.sp,
+                color = Muted
+            )
         }
 
-        HorizontalDivider(color = Color(0xFFEAEAE5))
+        Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            SectionLabel("DAILY SCRIPTURE")
 
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            SectionLabel("CONTINUE READING")
-            Text("Genesis", fontSize = 23.sp, fontFamily = FontFamily.Serif)
-            Text("Chapter 1", fontSize = 13.sp, color = Muted)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .shadow(12.dp, RoundedCornerShape(25.dp))
+                    .background(
+                        Color(0xFFF5F6F0),
+                        RoundedCornerShape(25.dp)
+                    )
+                    .border(
+                        1.dp,
+                        Color.White,
+                        RoundedCornerShape(25.dp)
+                    )
+                    .padding(23.dp)
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(19.dp)) {
+                    Text(
+                        "TODAY'S READING",
+                        fontSize = 9.sp,
+                        letterSpacing = 2.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Olive
+                    )
+
+                    Text(
+                        "Make space for the words that matter.",
+                        fontSize = 25.sp,
+                        lineHeight = 33.sp,
+                        fontFamily = FontFamily.Serif,
+                        color = Ink
+                    )
+
+                    HorizontalDivider(color = Olive.copy(alpha = 0.18f))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            "Scripture text coming soon",
+                            fontSize = 11.sp,
+                            color = Muted
+                        )
+                        Text("✦", fontSize = 18.sp, color = Olive)
+                    }
+                }
+            }
         }
+
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            SectionLabel("YOUR JOURNEY")
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Glass, RoundedCornerShape(22.dp))
+                    .border(1.dp, Line, RoundedCornerShape(22.dp))
+                    .padding(19.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        "Continue reading",
+                        fontSize = 20.sp,
+                        fontFamily = FontFamily.Serif,
+                        color = Ink
+                    )
+                    Text(
+                        "Choose a book to begin",
+                        fontSize = 12.sp,
+                        color = Muted
+                    )
+                }
+
+                Text("→", fontSize = 25.sp, color = Olive)
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            SectionLabel("EXPLORE")
+
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ExploreCard("The Bible", "73 books", Modifier.weight(1f))
+                ExploreCard("Reading plans", "Coming soon", Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+fun ExploreCard(
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .background(Color(0xFFF8F8F5), RoundedCornerShape(20.dp))
+            .border(1.dp, Line, RoundedCornerShape(20.dp))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        Text(title, fontSize = 17.sp, fontFamily = FontFamily.Serif, color = Ink)
+        Text(subtitle, fontSize = 11.sp, color = Muted)
     }
 }
 
@@ -160,74 +330,56 @@ fun BibleLibraryScreen(onBookClick: (Pair<String, Int>) -> Unit) {
     val books = CatholicBookCatalog.books
     val names = EnglishBookNames.names
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Paper),
-        contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 28.dp, bottom = 28.dp),
+    androidx.compose.foundation.lazy.LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(22.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item {
-            Text("The Bible", fontSize = 34.sp, fontFamily = FontFamily.Serif, color = Ink)
-            Spacer(Modifier.height(6.dp))
+            Text("The Bible", fontSize = 36.sp, fontFamily = FontFamily.Serif)
             Text("Catholic edition · 73 books", fontSize = 13.sp, color = Muted)
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(25.dp))
         }
 
         item { SectionLabel("OLD TESTAMENT · 46 BOOKS") }
 
-        items(books.take(46).zip(names.take(46))) { (book, name) ->
-            BookRow(name, book.chapterCount) { onBookClick(name to book.chapterCount) }
+        items(46) { index ->
+            BookRow(names[index], books[index].chapterCount) {
+                onBookClick(names[index] to books[index].chapterCount)
+            }
         }
 
         item {
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(20.dp))
             SectionLabel("NEW TESTAMENT · 27 BOOKS")
         }
 
-        items(books.drop(46).zip(names.drop(46))) { (book, name) ->
-            BookRow(name, book.chapterCount) { onBookClick(name to book.chapterCount) }
+        items(27) { index ->
+            val position = index + 46
+            BookRow(names[position], books[position].chapterCount) {
+                onBookClick(names[position] to books[position].chapterCount)
+            }
         }
     }
 }
 
 @Composable
 fun BookRow(name: String, chapters: Int, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(vertical = 13.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(name, fontSize = 17.sp, fontFamily = FontFamily.Serif, color = Ink)
-        Text("$chapters chapters", fontSize = 12.sp, color = Muted)
-    }
-    HorizontalDivider(color = Color(0xFFEAEAE5))
-}
-
-@Composable
-fun SectionLabel(text: String) {
-    Text(
-        text,
-        fontSize = 10.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 1.8.sp,
-        color = Olive
-    )
-}
-
-@Composable
-fun PlaceholderScreen(title: String) {
-    Box(
-        modifier = Modifier.fillMaxSize().background(Paper),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(title, fontSize = 30.sp, fontFamily = FontFamily.Serif)
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(vertical = 15.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(name, fontSize = 17.sp, fontFamily = FontFamily.Serif)
+            Text("$chapters chapters  →", fontSize = 11.sp, color = Muted)
+        }
+        HorizontalDivider(color = Line)
     }
 }
-
 
 @Composable
 fun ChapterSelectionScreen(
@@ -235,35 +387,12 @@ fun ChapterSelectionScreen(
     onBack: () -> Unit,
     onChapterClick: (Int) -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Paper)
-            .padding(24.dp)
-    ) {
-        Text(
-            "‹  All books",
-            color = Olive,
-            fontSize = 15.sp,
-            modifier = Modifier.clickable(onClick = onBack)
-        )
-
+    Column(Modifier.fillMaxSize().padding(24.dp)) {
+        Text("‹  All books", color = Olive, modifier = Modifier.clickable(onClick = onBack))
         Spacer(Modifier.height(30.dp))
-
-        Text(
-            book.first,
-            fontSize = 34.sp,
-            fontFamily = FontFamily.Serif,
-            color = Ink
-        )
-
-        Text(
-            "${book.second} chapters",
-            color = Muted,
-            fontSize = 13.sp
-        )
-
-        Spacer(Modifier.height(28.dp))
+        Text(book.first, fontSize = 35.sp, fontFamily = FontFamily.Serif)
+        Text("${book.second} chapters", fontSize = 13.sp, color = Muted)
+        Spacer(Modifier.height(25.dp))
 
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
             columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(4),
@@ -271,21 +400,14 @@ fun ChapterSelectionScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(book.second) { index ->
-                Surface(
+                Box(
                     modifier = Modifier
                         .aspectRatio(1f)
+                        .background(Olive.copy(alpha = 0.10f), RoundedCornerShape(15.dp))
                         .clickable { onChapterClick(index + 1) },
-                    shape = RoundedCornerShape(14.dp),
-                    color = Olive.copy(alpha = 0.10f)
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            "${index + 1}",
-                            fontSize = 19.sp,
-                            fontFamily = FontFamily.Serif,
-                            color = Ink
-                        )
-                    }
+                    Text("${index + 1}", fontSize = 20.sp, fontFamily = FontFamily.Serif)
                 }
             }
         }
@@ -299,51 +421,47 @@ fun BibleReaderScreen(
     onBack: () -> Unit
 ) {
     Column(
-        modifier = Modifier
+        Modifier
             .fillMaxSize()
-            .background(Paper)
-            .padding(24.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(25.dp)
     ) {
-        Text(
-            "‹  Chapters",
-            color = Olive,
-            fontSize = 15.sp,
-            modifier = Modifier.clickable(onClick = onBack)
-        )
-
-        Spacer(Modifier.height(36.dp))
-
-        Text(
-            book.first,
-            fontSize = 17.sp,
-            color = Muted
-        )
-
-        Text(
-            "Chapter $chapter",
-            fontSize = 36.sp,
-            fontFamily = FontFamily.Serif,
-            color = Ink
-        )
-
-        Spacer(Modifier.height(28.dp))
-        HorizontalDivider(color = Color(0xFFEAEAE5))
-        Spacer(Modifier.height(28.dp))
-
+        Text("‹  Chapters", color = Olive, modifier = Modifier.clickable(onClick = onBack))
+        Spacer(Modifier.height(35.dp))
+        Text(book.first, fontSize = 17.sp, color = Muted)
+        Text("Chapter $chapter", fontSize = 38.sp, fontFamily = FontFamily.Serif)
+        Spacer(Modifier.height(25.dp))
+        HorizontalDivider(color = Line)
+        Spacer(Modifier.height(25.dp))
         Text(
             "Scripture text is not available yet.",
-            fontSize = 17.sp,
-            fontFamily = FontFamily.Serif,
-            color = Ink
+            fontSize = 18.sp,
+            fontFamily = FontFamily.Serif
         )
-
         Spacer(Modifier.height(8.dp))
-
         Text(
             "Import a licensed Bible translation to read this chapter offline.",
             fontSize = 13.sp,
             color = Muted,
-            lineHeight = 20.sp
+            lineHeight = 21.sp
         )
+    }
+}
+
+@Composable
+fun SectionLabel(text: String) {
+    Text(
+        text,
+        fontSize = 10.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 2.sp,
+        color = Olive
+    )
+}
+
+@Composable
+fun PlaceholderScreen(title: String) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(title, fontSize = 32.sp, fontFamily = FontFamily.Serif)
     }
 }
