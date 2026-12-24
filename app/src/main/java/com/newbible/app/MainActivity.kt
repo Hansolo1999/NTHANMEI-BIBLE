@@ -1,6 +1,14 @@
 package com.newbible.app
 
+
+
 import android.os.Bundle
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.hazeEffect
+import dev.chrisbanes.haze.rememberHazeState
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.animateColorAsState
@@ -41,6 +49,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun NewBibleApp() {
+    val hazeState = rememberHazeState()
     var selectedTab by remember { mutableIntStateOf(0) }
     var selectedBook by remember { mutableStateOf<Pair<String, Int>?>(null) }
     var selectedChapter by remember { mutableIntStateOf(0) }
@@ -62,7 +71,7 @@ fun NewBibleApp() {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(bottom = 96.dp)
+                    .hazeSource(hazeState)
             ) {
                 when (selectedTab) {
                     0 -> HomeScreen()
@@ -89,6 +98,7 @@ fun NewBibleApp() {
             }
 
             FloatingNavigation(
+                hazeState = hazeState,
                 selectedTab = selectedTab,
                 onSelect = {
                     selectedTab = it
@@ -103,6 +113,7 @@ fun NewBibleApp() {
 
 @Composable
 fun FloatingNavigation(
+    hazeState: HazeState,
     selectedTab: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
@@ -114,10 +125,20 @@ fun FloatingNavigation(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 17.dp, vertical = 14.dp)
-            .shadow(18.dp, RoundedCornerShape(28.dp))
-            .background(Glass, RoundedCornerShape(28.dp))
-            .border(1.dp, Color.White, RoundedCornerShape(28.dp))
-            .padding(horizontal = 5.dp, vertical = 8.dp),
+            .hazeEffect(
+                state = hazeState,
+                style = HazeStyle(
+                    backgroundColor = Color.White.copy(alpha = 0.10f),
+                    tints = listOf(HazeTint(Color.White.copy(alpha = 0.12f))),
+                    blurRadius = 24.dp,
+                    noiseFactor = 0.08f
+                )
+            )
+            .background(
+                Color.White.copy(alpha = 0.12f),
+                RoundedCornerShape(28.dp)
+            )
+            .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(28.dp)),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -131,21 +152,21 @@ fun FloatingNavigation(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .clickable { onSelect(index) }
+                    .padding(horizontal = 3.dp)
                     .background(
-                        if (selected) Olive.copy(alpha = 0.10f)
+                        if (selected) Olive.copy(alpha = 0.13f)
                         else Color.Transparent,
-                        RoundedCornerShape(20.dp)
+                        RoundedCornerShape(17.dp)
                     )
-                    .padding(vertical = 5.dp),
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) { onSelect(index) }
+                    .padding(vertical = 7.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                Text(
-                    icons[index],
-                    fontSize = 21.sp,
-                    color = tint
-                )
+                Text(icons[index], fontSize = 21.sp, color = tint)
                 Text(
                     label,
                     fontSize = 9.sp,
