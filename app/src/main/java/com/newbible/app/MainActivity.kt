@@ -210,8 +210,8 @@ fun FloatingNavigation(
     val icons = listOf("⌂", "▤", "♡")
     val shape = RoundedCornerShape(36.dp)
 
-    val glass = scheme.surface.copy(alpha = if (darkMode) 0.30f else 0.045f)
-    val edge = Color.White.copy(alpha = if (darkMode) 0.22f else 0.28f)
+    val glass = scheme.surface.copy(alpha = if (darkMode) 0.30f else 0.015f)
+    val edge = Color.White.copy(alpha = if (darkMode) 0.22f else 0.14f)
     val barBounce = remember { Animatable(0f) }
 
     LaunchedEffect(selectedTab) {
@@ -243,7 +243,7 @@ fun FloatingNavigation(
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color.White.copy(alpha = if (darkMode) 0.20f else 0.16f),
+                        Color.White.copy(alpha = if (darkMode) 0.20f else 0.08f),
                         glass,
                         scheme.primary.copy(alpha = if (darkMode) 0.38f else 0.02f)
                     )
@@ -252,7 +252,7 @@ fun FloatingNavigation(
             .background(
                 Brush.linearGradient(
                     listOf(
-                        Color.White.copy(alpha = if (darkMode) 0.10f else 0.28f),
+                        Color.White.copy(alpha = if (darkMode) 0.10f else 0.14f),
                         Color.Transparent,
                         Color.White.copy(alpha = if (darkMode) 0f else 0.06f)
                     )
@@ -352,7 +352,7 @@ fun FloatingNavigation(
                         label = "navigationGlow"
                     )
                     val tint by animateColorAsState(
-                        if (selected) scheme.primary else scheme.onSurfaceVariant,
+                        if (selected) scheme.primary else scheme.onSurfaceVariant.copy(alpha = 0.65f),
                         label = "navigationTint"
                     )
 
@@ -396,7 +396,7 @@ fun FloatingNavigation(
                         Text(icons[index], fontSize = if (selected) 25.sp else 22.sp, color = tint)
                         Text(
                             label,
-                            fontSize = if (selected) 11.sp else 9.sp,
+                            fontSize = if (selected) 12.sp else 10.sp,
                             color = tint,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
                         )
