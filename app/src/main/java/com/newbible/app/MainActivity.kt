@@ -368,7 +368,7 @@ fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onToggleTheme: () -> 
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp)
-            .padding(top = 28.dp, bottom = 115.dp),
+            .padding(top = 44.dp, bottom = 115.dp),
         verticalArrangement = Arrangement.spacedBy(28.dp)
     ) {
         Row(
@@ -510,7 +510,7 @@ fun BibleLibraryScreen(onBookClick: (Pair<String, Int>) -> Unit) {
         Modifier
             .fillMaxSize()
             .padding(horizontal = 22.dp)
-            .padding(top = 36.dp, bottom = 105.dp)
+            .padding(top = 52.dp, bottom = 105.dp)
     ) {
         Text("SCRIPTURE", fontSize = 10.sp, letterSpacing = 2.sp, color = Accent, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(7.dp))
@@ -627,7 +627,7 @@ fun ChapterSelectionScreen(
         Modifier
             .fillMaxSize()
             .padding(horizontal = 22.dp)
-            .padding(top = 25.dp, bottom = 110.dp)
+            .padding(top = 41.dp, bottom = 110.dp)
     ) {
         Row(
             Modifier.fillMaxWidth(),
@@ -691,7 +691,7 @@ fun BibleReaderScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 25.dp)
-            .padding(top = 25.dp, bottom = 115.dp)
+            .padding(top = 41.dp, bottom = 115.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -789,7 +789,7 @@ fun SettingsScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp)
-            .padding(top = 30.dp, bottom = 115.dp),
+            .padding(top = 46.dp, bottom = 115.dp),
         verticalArrangement = Arrangement.spacedBy(25.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
