@@ -191,8 +191,8 @@ fun FloatingNavigation(
     val icons = listOf("⌂", "▤", "♡", "⚙")
     val shape = RoundedCornerShape(36.dp)
 
-    val glass = scheme.surface.copy(alpha = if (darkMode) 0.30f else 0.18f)
-    val edge = Color.White.copy(alpha = if (darkMode) 0.22f else 0.58f)
+    val glass = scheme.surface.copy(alpha = if (darkMode) 0.30f else 0.10f)
+    val edge = Color.White.copy(alpha = if (darkMode) 0.22f else 0.88f)
 
     Box(
         modifier
@@ -212,18 +212,18 @@ fun FloatingNavigation(
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color.White.copy(alpha = if (darkMode) 0.20f else 0.52f),
+                        Color.White.copy(alpha = if (darkMode) 0.20f else 0.34f),
                         glass,
-                        scheme.surface.copy(alpha = if (darkMode) 0.38f else 0.22f)
+                        scheme.primary.copy(alpha = if (darkMode) 0.38f else 0.035f)
                     )
                 )
             )
             .background(
                 Brush.linearGradient(
                     listOf(
-                        Color.White.copy(alpha = if (darkMode) 0.10f else 0.24f),
+                        Color.White.copy(alpha = if (darkMode) 0.10f else 0.58f),
                         Color.Transparent,
-                        scheme.primary.copy(alpha = 0.035f)
+                        Color.White.copy(alpha = if (darkMode) 0f else 0.12f)
                     )
                 )
             )
