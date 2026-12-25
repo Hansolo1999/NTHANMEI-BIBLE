@@ -111,7 +111,9 @@ fun NewBibleApp() {
                             }
                         )
                         1 -> when {
-                            selectedBook == null -> BibleLibraryScreen { selectedBook = it }
+                            selectedBook == null -> BibleLibraryScreen(onBookClick = { book ->
+                                selectedBook = book
+                            })
                             selectedChapter == 0 -> ChapterSelectionScreen(
                                 book = selectedBook!!,
                                 onBack = { selectedBook = null },
