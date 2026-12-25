@@ -25,6 +25,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -211,10 +212,22 @@ fun FloatingNavigation(
 
     val glass = scheme.surface.copy(alpha = if (darkMode) 0.30f else 0.10f)
     val edge = Color.White.copy(alpha = if (darkMode) 0.22f else 0.88f)
+    val barBounce = remember { Animatable(0f) }
+
+    LaunchedEffect(selectedTab) {
+        barBounce.snapTo(-1f)
+        barBounce.animateTo(0.45f, spring(dampingRatio = 0.35f, stiffness = 300f))
+        barBounce.animateTo(0f, spring(dampingRatio = 0.30f, stiffness = 420f))
+    }
 
     Box(
         modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = 1f + barBounce.value * 0.035f
+                scaleY = 1f + barBounce.value * 0.025f
+                translationY = -barBounce.value * 3f
+            }
             .padding(horizontal = 17.dp, vertical = 12.dp)
             .shadow(28.dp, shape)
             .clip(shape)
@@ -258,6 +271,20 @@ fun FloatingNavigation(
             Modifier.fillMaxWidth().height(64.dp)
         ) {
             val slotWidth = maxWidth / labels.size
+            val indicatorStretch = remember { Animatable(1f) }
+
+            LaunchedEffect(selectedTab) {
+                indicatorStretch.snapTo(0.84f)
+                indicatorStretch.animateTo(
+                    1.13f,
+                    spring(dampingRatio = 0.38f, stiffness = 280f)
+                )
+                indicatorStretch.animateTo(
+                    1f,
+                    spring(dampingRatio = 0.32f, stiffness = 420f)
+                )
+            }
+
             val indicatorOffset by animateDpAsState(
                 targetValue = slotWidth * selectedTab,
                 animationSpec = spring(
@@ -270,6 +297,9 @@ fun FloatingNavigation(
             Box(
                 Modifier
                     .offset(x = indicatorOffset)
+                    .graphicsLayer {
+                        scaleX = indicatorStretch.value
+                    }
                     .width(slotWidth)
                     .height(60.dp)
                     .align(Alignment.CenterStart)
