@@ -19,6 +19,13 @@ import com.newbible.app.data.BibleDatabase
 import com.newbible.app.data.BibleDatabaseSeeder
 import com.newbible.app.data.ReadingHistoryEntity
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
@@ -181,84 +188,128 @@ fun FloatingNavigation(
     modifier: Modifier = Modifier
 ) {
     val scheme = MaterialTheme.colorScheme
+    val haptic = LocalHapticFeedback.current
     val labels = listOf("Home", "Bible", "Search", "Library", "Settings")
     val icons = listOf("⌂", "▤", "⌕", "♡", "⚙")
-    val shape = RoundedCornerShape(32.dp)
-    val glass = scheme.surface.copy(alpha = if (darkMode) 0.72f else 0.64f)
-    val edge = scheme.onSurface.copy(alpha = if (darkMode) 0.20f else 0.16f)
+    val shape = RoundedCornerShape(36.dp)
+
+    val glass = scheme.surface.copy(alpha = if (darkMode) 0.48f else 0.34f)
+    val edge = Color.White.copy(alpha = if (darkMode) 0.22f else 0.58f)
 
     Box(
         modifier
             .fillMaxWidth()
             .padding(horizontal = 17.dp, vertical = 12.dp)
-            .shadow(24.dp, shape)
+            .shadow(28.dp, shape)
             .clip(shape)
             .hazeEffect(
                 state = hazeState,
                 style = HazeStyle(
                     backgroundColor = scheme.surface,
                     tints = listOf(HazeTint(glass)),
-                    blurRadius = 38.dp,
-                    noiseFactor = 0.16f
+                    blurRadius = 42.dp,
+                    noiseFactor = 0.12f
                 )
             )
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        scheme.surface.copy(alpha = if (darkMode) 0.82f else 0.76f),
+                        Color.White.copy(alpha = if (darkMode) 0.13f else 0.48f),
                         glass,
-                        scheme.surface.copy(alpha = if (darkMode) 0.62f else 0.52f)
+                        scheme.surface.copy(alpha = if (darkMode) 0.62f else 0.42f)
                     )
                 )
             )
-            .border(1.dp, edge, shape)
+            .border(
+                1.dp,
+                Brush.verticalGradient(
+                    listOf(edge, scheme.onSurface.copy(alpha = 0.08f))
+                ),
+                shape
+            )
             .padding(horizontal = 7.dp, vertical = 7.dp)
     ) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
+        BoxWithConstraints(
+            Modifier.fillMaxWidth().height(54.dp)
         ) {
-            labels.forEachIndexed { index, label ->
-                val selected = selectedTab == index
-                val tint by animateColorAsState(
-                    if (selected) scheme.primary else scheme.onSurfaceVariant,
-                    label = "navigationTint"
-                )
+            val slotWidth = maxWidth / labels.size
+            val indicatorOffset by animateDpAsState(
+                targetValue = slotWidth * selectedTab,
+                animationSpec = spring(
+                    dampingRatio = 0.78f,
+                    stiffness = 420f
+                ),
+                label = "glassSelection"
+            )
 
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(25.dp))
-                        .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null
-                        ) { onSelect(index) }
-                        .padding(vertical = 2.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (selected) {
-                        Box(
-                            Modifier
-                                .size(width = 57.dp, height = 49.dp)
-                                .background(
-                                    scheme.primary.copy(alpha = if (darkMode) 0.22f else 0.15f),
-                                    RoundedCornerShape(21.dp)
-                                )
-                                .border(
-                                    1.dp,
-                                    scheme.primary.copy(alpha = 0.20f),
-                                    RoundedCornerShape(21.dp)
-                                )
-                        )
-                    }
+            Box(
+                Modifier
+                    .offset(x = indicatorOffset)
+                    .width(slotWidth)
+                    .height(50.dp)
+                    .align(Alignment.CenterStart)
+                    .padding(horizontal = 2.dp)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = if (darkMode) 0.20f else 0.78f),
+                                scheme.primary.copy(alpha = if (darkMode) 0.25f else 0.16f),
+                                scheme.primary.copy(alpha = if (darkMode) 0.12f else 0.08f)
+                            )
+                        ),
+                        RoundedCornerShape(27.dp)
+                    )
+                    .border(
+                        1.dp,
+                        Color.White.copy(alpha = if (darkMode) 0.20f else 0.55f),
+                        RoundedCornerShape(27.dp)
+                    )
+            )
+
+            Row(
+                Modifier.fillMaxSize(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                labels.forEachIndexed { index, label ->
+                    val selected = selectedTab == index
+                    val interaction = remember { MutableInteractionSource() }
+                    val pressed by interaction.collectIsPressedAsState()
+                    val scale by animateFloatAsState(
+                        targetValue = if (pressed) 0.91f else 1f,
+                        animationSpec = spring(
+                            dampingRatio = 0.55f,
+                            stiffness = 500f
+                        ),
+                        label = "navigationPress"
+                    )
+                    val tint by animateColorAsState(
+                        if (selected) scheme.primary else scheme.onSurfaceVariant,
+                        label = "navigationTint"
+                    )
 
                     Column(
-                        Modifier.padding(vertical = 5.dp),
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                            }
+                            .clip(RoundedCornerShape(27.dp))
+                            .clickable(
+                                interactionSource = interaction,
+                                indication = null
+                            ) {
+                                haptic.performHapticFeedback(
+                                    HapticFeedbackType.KeyboardTap
+                                )
+                                onSelect(index)
+                            },
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                        verticalArrangement = Arrangement.Center
                     ) {
-                        Text(icons[index], fontSize = 21.sp, color = tint)
+                        Text(icons[index], fontSize = 22.sp, color = tint)
                         Text(
                             label,
                             fontSize = 9.sp,
