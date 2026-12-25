@@ -241,7 +241,7 @@ fun FloatingNavigation(
             .padding(horizontal = 7.dp, vertical = 7.dp)
     ) {
         BoxWithConstraints(
-            Modifier.fillMaxWidth().height(54.dp)
+            Modifier.fillMaxWidth().height(62.dp)
         ) {
             val slotWidth = maxWidth / labels.size
             val indicatorOffset by animateDpAsState(
@@ -257,7 +257,7 @@ fun FloatingNavigation(
                 Modifier
                     .offset(x = indicatorOffset)
                     .width(slotWidth)
-                    .height(50.dp)
+                    .height(58.dp)
                     .align(Alignment.CenterStart)
                     .padding(horizontal = 2.dp)
                     .background(
@@ -320,10 +320,10 @@ fun FloatingNavigation(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center
                     ) {
-                        Text(icons[index], fontSize = 22.sp, color = tint)
+                        Text(icons[index], fontSize = if (selected) 25.sp else 22.sp, color = tint)
                         Text(
                             label,
-                            fontSize = 9.sp,
+                            fontSize = if (selected) 11.sp else 9.sp,
                             color = tint,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
                         )
