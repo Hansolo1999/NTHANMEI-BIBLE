@@ -115,24 +115,24 @@ fun NewBibleApp() {
                             selectedChapter == 0 -> ChapterSelectionScreen(
                                 book = selectedBook!!,
                                 onBack = { selectedBook = null },
-                                onChapterClick = {
-                            selectedChapter = it
-                            val index = EnglishBookNames.names.indexOf(selectedBook!!.first)
-                            if (index >= 0) {
-                                scope.launch {
-                                    val dao = database.bibleDao()
-                                    val bookId = CatholicBookCatalog.books[index].id
-                                    dao.removeChapterHistory("NRSV-CE", bookId, it)
-                                    dao.addReadingHistory(
-                                        ReadingHistoryEntity(
-                                            translationId = "NRSV-CE",
-                                            bookId = bookId,
-                                            chapter = it
-                                        )
-                                    )
+                                onChapterClick = { chapter ->
+                                    selectedChapter = chapter
+                                    val index = EnglishBookNames.names.indexOf(selectedBook!!.first)
+                                    if (index >= 0) {
+                                        scope.launch {
+                                            val dao = database.bibleDao()
+                                            val bookId = CatholicBookCatalog.books[index].id
+                                            dao.removeChapterHistory("NRSV-CE", bookId, chapter)
+                                            dao.addReadingHistory(
+                                                ReadingHistoryEntity(
+                                                    translationId = "NRSV-CE",
+                                                    bookId = bookId,
+                                                    chapter = chapter
+                                                )
+                                            )
+                                        }
+                                    }
                                 }
-                            }
-                        }
                             )
                             else -> BibleReaderScreen(
                                 book = selectedBook!!,
