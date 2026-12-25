@@ -143,11 +143,7 @@ fun NewBibleApp() {
                                 onBack = { selectedChapter = 0 }
                             )
                         }
-                        2 -> BibleSearchScreen { book ->
-                            selectedBook = book
-                            selectedTab = 1
-                        }
-                        3 -> LibraryScreen(
+                        2 -> LibraryScreen(
                             database = database,
                             onOpenChapter = { book, chapter ->
                                 selectedBook = book
@@ -155,14 +151,14 @@ fun NewBibleApp() {
                                 selectedTab = 1
                             }
                         )
-                        4 -> SettingsScreen(
+                        3 -> SettingsScreen(
                             darkMode = darkMode,
                             onDarkModeChange = {
                                 scope.launch { preferences.setDarkMode(it) }
                             }
                         )
                         else -> PlaceholderScreen(
-                            listOf("Home", "Bible", "Search", "Library", "Settings")[selectedTab]
+                            listOf("Home", "Books", "Library", "Settings")[selectedTab]
                         )
                     }
                 }
@@ -175,7 +171,7 @@ fun NewBibleApp() {
                         selectedBook = null
                         selectedChapter = 0
                     },
-                    modifier = Modifier.align(Alignment.BottomCenter)
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)
                 )
             }
         }
@@ -191,8 +187,8 @@ fun FloatingNavigation(
 ) {
     val scheme = MaterialTheme.colorScheme
     val haptic = LocalHapticFeedback.current
-    val labels = listOf("Home", "Bible", "Search", "Library", "Settings")
-    val icons = listOf("⌂", "▤", "⌕", "♡", "⚙")
+    val labels = listOf("Home", "Books", "Library", "Settings")
+    val icons = listOf("⌂", "▤", "♡", "⚙")
     val shape = RoundedCornerShape(36.dp)
 
     val glass = scheme.surface.copy(alpha = if (darkMode) 0.30f else 0.18f)
@@ -241,7 +237,7 @@ fun FloatingNavigation(
             .padding(horizontal = 7.dp, vertical = 7.dp)
     ) {
         BoxWithConstraints(
-            Modifier.fillMaxWidth().height(62.dp)
+            Modifier.fillMaxWidth().height(54.dp)
         ) {
             val slotWidth = maxWidth / labels.size
             val indicatorOffset by animateDpAsState(
@@ -257,7 +253,7 @@ fun FloatingNavigation(
                 Modifier
                     .offset(x = indicatorOffset)
                     .width(slotWidth)
-                    .height(58.dp)
+                    .height(50.dp)
                     .align(Alignment.CenterStart)
                     .padding(horizontal = 2.dp)
                     .background(
@@ -478,17 +474,44 @@ fun BibleLibraryScreen(onBookClick: (Pair<String, Int>) -> Unit) {
     val names = EnglishBookNames.names
     val scheme = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(22.dp)
+    var searchExpanded by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
 
     Column(
         Modifier
             .fillMaxSize()
             .padding(horizontal = 22.dp)
-            .padding(top = 28.dp, bottom = 105.dp)
+            .padding(top = 36.dp, bottom = 105.dp)
     ) {
         Text("SCRIPTURE", fontSize = 10.sp, letterSpacing = 2.sp, color = Accent, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(7.dp))
-        Text("The Bible", fontSize = 38.sp, fontFamily = FontFamily.Serif, color = Ink)
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("The Bible", fontSize = 38.sp, fontFamily = FontFamily.Serif, color = Ink)
+            Text(
+                if (searchExpanded) "×" else "⌕",
+                fontSize = 28.sp,
+                color = Ink,
+                modifier = Modifier.clickable {
+                    searchExpanded = !searchExpanded
+                    if (!searchExpanded) query = ""
+                }.padding(8.dp)
+            )
+        }
         Text("Catholic edition · 73 books", fontSize = 13.sp, color = Muted)
+        if (searchExpanded) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Search books") },
+                singleLine = true,
+                shape = RoundedCornerShape(16.dp)
+            )
+        }
         Spacer(Modifier.height(24.dp))
 
         androidx.compose.foundation.lazy.LazyColumn(
@@ -507,8 +530,10 @@ fun BibleLibraryScreen(onBookClick: (Pair<String, Int>) -> Unit) {
                         .padding(horizontal = 17.dp)
                 ) {
                     repeat(46) { index ->
-                        BookRow(names[index], books[index].chapterCount) {
-                            onBookClick(names[index] to books[index].chapterCount)
+                        if (query.isBlank() || names[index].contains(query.trim(), ignoreCase = true)) {
+                            BookRow(names[index], books[index].chapterCount) {
+                                onBookClick(names[index] to books[index].chapterCount)
+                            }
                         }
                     }
                 }
@@ -527,8 +552,10 @@ fun BibleLibraryScreen(onBookClick: (Pair<String, Int>) -> Unit) {
                 ) {
                     repeat(27) { index ->
                         val position = index + 46
-                        BookRow(names[position], books[position].chapterCount) {
-                            onBookClick(names[position] to books[position].chapterCount)
+                        if (query.isBlank() || names[position].contains(query.trim(), ignoreCase = true)) {
+                            BookRow(names[position], books[position].chapterCount) {
+                                onBookClick(names[position] to books[position].chapterCount)
+                            }
                         }
                     }
                 }
