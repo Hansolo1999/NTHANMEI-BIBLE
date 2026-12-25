@@ -455,6 +455,7 @@ fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onToggleTheme: () -> 
         }
     }
 }
+}
 
 @Composable
 fun ExploreCard(title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
@@ -955,5 +956,4 @@ fun PlaceholderScreen(title: String) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(title, fontSize = 32.sp, fontFamily = FontFamily.Serif)
     }
-}
 }
