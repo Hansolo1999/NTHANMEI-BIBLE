@@ -351,13 +351,13 @@ fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onToggleTheme: () -> 
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
-                    "NTHANMEI",
+                    "NTHANMEI BIBLE",
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 3.sp,
                     color = Accent
                 )
-                Text("Rongmei Catholic Bible", fontSize = 12.sp, color = Muted)
+
             }
             Box(
                 Modifier
@@ -373,21 +373,6 @@ fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onToggleTheme: () -> 
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("A quieter moment.", fontSize = 13.sp, color = Muted)
-            Text(
-                "Find a moment\nof stillness.",
-                fontSize = 42.sp,
-                lineHeight = 48.sp,
-                fontFamily = FontFamily.Serif,
-                color = Ink
-            )
-            Text(
-                "Spend a little time with the Word.",
-                fontSize = 14.sp,
-                color = Muted
-            )
-        }
-
         Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
             SectionLabel("DAILY SCRIPTURE")
             Box(
@@ -816,8 +801,8 @@ fun SettingsScreen(
                     .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Text("NTHANMEI", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Ink)
-                Text("Rongmei Catholic Bible", fontSize = 13.sp, color = Muted)
+                Text("NTHANMEI BIBLE", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Ink)
+
                 Text("Version 1.0", fontSize = 11.sp, color = Muted)
             }
         }
