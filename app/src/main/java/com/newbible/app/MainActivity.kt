@@ -193,7 +193,7 @@ fun FloatingNavigation(
     val icons = listOf("⌂", "▤", "⌕", "♡", "⚙")
     val shape = RoundedCornerShape(36.dp)
 
-    val glass = scheme.surface.copy(alpha = if (darkMode) 0.48f else 0.34f)
+    val glass = scheme.surface.copy(alpha = if (darkMode) 0.30f else 0.18f)
     val edge = Color.White.copy(alpha = if (darkMode) 0.22f else 0.58f)
 
     Box(
@@ -207,16 +207,25 @@ fun FloatingNavigation(
                 style = HazeStyle(
                     backgroundColor = scheme.surface,
                     tints = listOf(HazeTint(glass)),
-                    blurRadius = 42.dp,
-                    noiseFactor = 0.12f
+                    blurRadius = 50.dp,
+                    noiseFactor = 0.08f
                 )
             )
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color.White.copy(alpha = if (darkMode) 0.13f else 0.48f),
+                        Color.White.copy(alpha = if (darkMode) 0.20f else 0.52f),
                         glass,
-                        scheme.surface.copy(alpha = if (darkMode) 0.62f else 0.42f)
+                        scheme.surface.copy(alpha = if (darkMode) 0.38f else 0.22f)
+                    )
+                )
+            )
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = if (darkMode) 0.10f else 0.24f),
+                        Color.Transparent,
+                        scheme.primary.copy(alpha = 0.035f)
                     )
                 )
             )
