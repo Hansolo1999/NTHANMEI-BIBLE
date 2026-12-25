@@ -11,6 +11,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
@@ -78,6 +79,20 @@ fun NewBibleApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
     var selectedBook by remember { mutableStateOf<Pair<String, Int>?>(null) }
     var selectedChapter by remember { mutableIntStateOf(0) }
+
+    BackHandler(
+        enabled = selectedTab != 0 || selectedBook != null || selectedChapter != 0
+    ) {
+        when {
+            selectedTab == 1 && selectedChapter != 0 -> selectedChapter = 0
+            selectedTab == 1 && selectedBook != null -> selectedBook = null
+            selectedTab != 0 -> {
+                selectedTab = 0
+                selectedBook = null
+                selectedChapter = 0
+            }
+        }
+    }
 
     MaterialTheme(
         colorScheme = if (darkMode) darkColorScheme(
