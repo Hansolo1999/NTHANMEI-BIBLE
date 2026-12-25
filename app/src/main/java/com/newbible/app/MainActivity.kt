@@ -122,6 +122,7 @@ fun NewBibleApp() {
                         0 -> HomeScreen(
                             darkMode = darkMode,
                             onOpenBible = { selectedTab = 1 },
+                            onOpenSettings = { selectedTab = 3 },
                             onToggleTheme = {
                                 scope.launch { preferences.setDarkMode(!darkMode) }
                             }
@@ -177,17 +178,19 @@ fun NewBibleApp() {
                         )
                     }
                 }
-                FloatingNavigation(
-                    hazeState = hazeState,
-                    darkMode = darkMode,
-                    selectedTab = selectedTab,
-                    onSelect = {
-                        selectedTab = it
-                        selectedBook = null
-                        selectedChapter = 0
-                    },
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp)
-                )
+                if (selectedTab != 3) {
+                    FloatingNavigation(
+                        hazeState = hazeState,
+                        darkMode = darkMode,
+                        selectedTab = selectedTab,
+                        onSelect = {
+                            selectedTab = it
+                            selectedBook = null
+                            selectedChapter = 0
+                        },
+                        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp)
+                    )
+                }
             }
         }
     }
@@ -202,8 +205,8 @@ fun FloatingNavigation(
 ) {
     val scheme = MaterialTheme.colorScheme
     val haptic = LocalHapticFeedback.current
-    val labels = listOf("Home", "Books", "Library", "Settings")
-    val icons = listOf("⌂", "▤", "♡", "⚙")
+    val labels = listOf("Home", "Books", "Library")
+    val icons = listOf("⌂", "▤", "♡")
     val shape = RoundedCornerShape(36.dp)
 
     val glass = scheme.surface.copy(alpha = if (darkMode) 0.30f else 0.10f)
@@ -375,7 +378,7 @@ fun FloatingNavigation(
 }
 
 @Composable
-fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onToggleTheme: () -> Unit) {
+fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onOpenSettings: () -> Unit, onToggleTheme: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
 
     Column(
@@ -401,16 +404,32 @@ fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onToggleTheme: () -> 
                 )
 
             }
-            Box(
-                Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .clickable { onToggleTheme() }
-                    .background(scheme.surfaceVariant, CircleShape)
-                    .border(1.dp, Line, CircleShape),
-                contentAlignment = Alignment.Center
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(if (darkMode) "☾" else "☼", fontSize = 23.sp, color = Accent)
+                Box(
+                    Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .clickable { onOpenSettings() }
+                        .background(scheme.surfaceVariant, CircleShape)
+                        .border(1.dp, Line, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("⚙", fontSize = 21.sp, color = Accent)
+                }
+                Box(
+                    Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .clickable { onToggleTheme() }
+                        .background(scheme.surfaceVariant, CircleShape)
+                        .border(1.dp, Line, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(if (darkMode) "☾" else "☼", fontSize = 23.sp, color = Accent)
+                }
             }
         }
 
