@@ -107,7 +107,7 @@ fun NewBibleApp() {
             outlineVariant = Color(0xFF3A3D34)
         ) else lightColorScheme(
             primary = Olive,
-            background = Color.White,
+            background = Color(0xFFF1F2EC),
             surface = Color.White,
             surfaceVariant = Color(0xFFF5F6F0),
             onBackground = Color(0xFF20211D),
@@ -210,8 +210,8 @@ fun FloatingNavigation(
     val icons = listOf("⌂", "▤", "♡")
     val shape = RoundedCornerShape(36.dp)
 
-    val glass = scheme.surface.copy(alpha = if (darkMode) 0.30f else 0.10f)
-    val edge = Color.White.copy(alpha = if (darkMode) 0.22f else 0.88f)
+    val glass = scheme.surface.copy(alpha = if (darkMode) 0.30f else 0.045f)
+    val edge = Color.White.copy(alpha = if (darkMode) 0.22f else 0.28f)
     val barBounce = remember { Animatable(0f) }
 
     LaunchedEffect(selectedTab) {
@@ -234,7 +234,7 @@ fun FloatingNavigation(
             .hazeEffect(
                 state = hazeState,
                 style = HazeStyle(
-                    backgroundColor = scheme.surface,
+                    backgroundColor = scheme.surface.copy(alpha = if (darkMode) 1f else 0.18f),
                     tints = listOf(HazeTint(glass)),
                     blurRadius = 50.dp,
                     noiseFactor = 0.08f
@@ -243,18 +243,18 @@ fun FloatingNavigation(
             .background(
                 Brush.verticalGradient(
                     listOf(
-                        Color.White.copy(alpha = if (darkMode) 0.20f else 0.34f),
+                        Color.White.copy(alpha = if (darkMode) 0.20f else 0.16f),
                         glass,
-                        scheme.primary.copy(alpha = if (darkMode) 0.38f else 0.035f)
+                        scheme.primary.copy(alpha = if (darkMode) 0.38f else 0.02f)
                     )
                 )
             )
             .background(
                 Brush.linearGradient(
                     listOf(
-                        Color.White.copy(alpha = if (darkMode) 0.10f else 0.58f),
+                        Color.White.copy(alpha = if (darkMode) 0.10f else 0.28f),
                         Color.Transparent,
-                        Color.White.copy(alpha = if (darkMode) 0f else 0.12f)
+                        Color.White.copy(alpha = if (darkMode) 0f else 0.06f)
                     )
                 )
             )
