@@ -261,8 +261,8 @@ fun FloatingNavigation(
             val indicatorOffset by animateDpAsState(
                 targetValue = slotWidth * selectedTab,
                 animationSpec = spring(
-                    dampingRatio = 0.78f,
-                    stiffness = 420f
+                    dampingRatio = 0.62f,
+                    stiffness = 320f
                 ),
                 label = "glassSelection"
             )
@@ -278,16 +278,16 @@ fun FloatingNavigation(
                         Brush.verticalGradient(
                             listOf(
                                 Color.White.copy(alpha = if (darkMode) 0.20f else 0.78f),
-                                scheme.primary.copy(alpha = if (darkMode) 0.25f else 0.16f),
-                                scheme.primary.copy(alpha = if (darkMode) 0.12f else 0.08f)
+                                scheme.primary.copy(alpha = if (darkMode) 0.42f else 0.30f),
+                                scheme.primary.copy(alpha = if (darkMode) 0.25f else 0.18f)
                             )
                         ),
-                        RoundedCornerShape(27.dp)
+                        CircleShape
                     )
                     .border(
                         1.dp,
-                        Color.White.copy(alpha = if (darkMode) 0.20f else 0.55f),
-                        RoundedCornerShape(27.dp)
+                        scheme.primary.copy(alpha = if (darkMode) 0.55f else 0.45f),
+                        CircleShape
                     )
             )
 
