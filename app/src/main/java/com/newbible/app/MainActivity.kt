@@ -317,7 +317,6 @@ fun FloatingNavigation(
                                 scaleY = scale
                                 translationY = -lift.toPx()
                                 shadowElevation = if (pressed) 18f else 0f
-                                shape = RoundedCornerShape(24.dp)
                                 clip = true
                             }
                             .background(
