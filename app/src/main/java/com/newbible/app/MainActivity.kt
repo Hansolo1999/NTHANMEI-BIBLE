@@ -283,12 +283,25 @@ fun FloatingNavigation(
                     val interaction = remember { MutableInteractionSource() }
                     val pressed by interaction.collectIsPressedAsState()
                     val scale by animateFloatAsState(
-                        targetValue = if (pressed) 0.91f else 1f,
+                        targetValue = if (pressed) 1.16f else if (selected) 1.02f else 1f,
                         animationSpec = spring(
-                            dampingRatio = 0.55f,
-                            stiffness = 500f
+                            dampingRatio = 0.48f,
+                            stiffness = 380f
                         ),
                         label = "navigationPress"
+                    )
+                    val lift by animateDpAsState(
+                        targetValue = if (pressed) 7.dp else 0.dp,
+                        animationSpec = spring(
+                            dampingRatio = 0.5f,
+                            stiffness = 400f
+                        ),
+                        label = "navigationLift"
+                    )
+                    val pressGlow by animateFloatAsState(
+                        targetValue = if (pressed) 1f else 0f,
+                        animationSpec = spring(stiffness = 350f),
+                        label = "navigationGlow"
                     )
                     val tint by animateColorAsState(
                         if (selected) scheme.primary else scheme.onSurfaceVariant,
@@ -302,7 +315,26 @@ fun FloatingNavigation(
                             .graphicsLayer {
                                 scaleX = scale
                                 scaleY = scale
+                                translationY = -lift.toPx()
+                                shadowElevation = if (pressed) 18f else 0f
+                                shape = RoundedCornerShape(24.dp)
+                                clip = true
                             }
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(
+                                        Color.White.copy(alpha = pressGlow * 0.48f),
+                                        scheme.primary.copy(alpha = pressGlow * 0.22f),
+                                        Color.White.copy(alpha = pressGlow * 0.12f)
+                                    )
+                                ),
+                                RoundedCornerShape(24.dp)
+                            )
+                            .border(
+                                1.dp,
+                                Color.White.copy(alpha = pressGlow * 0.65f),
+                                RoundedCornerShape(24.dp)
+                            )
                             .clip(RoundedCornerShape(27.dp))
                             .clickable(
                                 interactionSource = interaction,
