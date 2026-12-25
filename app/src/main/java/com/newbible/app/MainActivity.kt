@@ -237,7 +237,7 @@ fun FloatingNavigation(
             .padding(horizontal = 7.dp, vertical = 7.dp)
     ) {
         BoxWithConstraints(
-            Modifier.fillMaxWidth().height(54.dp)
+            Modifier.fillMaxWidth().height(64.dp)
         ) {
             val slotWidth = maxWidth / labels.size
             val indicatorOffset by animateDpAsState(
@@ -253,7 +253,7 @@ fun FloatingNavigation(
                 Modifier
                     .offset(x = indicatorOffset)
                     .width(slotWidth)
-                    .height(50.dp)
+                    .height(60.dp)
                     .align(Alignment.CenterStart)
                     .padding(horizontal = 2.dp)
                     .background(
@@ -312,12 +312,11 @@ fun FloatingNavigation(
                         Modifier
                             .weight(1f)
                             .fillMaxHeight()
+                            .clip(RoundedCornerShape(24.dp))
                             .graphicsLayer {
                                 scaleX = scale
                                 scaleY = scale
                                 translationY = -lift.toPx()
-                                shadowElevation = if (pressed) 18f else 0f
-                                clip = true
                             }
                             .background(
                                 Brush.verticalGradient(
@@ -334,7 +333,6 @@ fun FloatingNavigation(
                                 Color.White.copy(alpha = pressGlow * 0.65f),
                                 RoundedCornerShape(24.dp)
                             )
-                            .clip(RoundedCornerShape(27.dp))
                             .clickable(
                                 interactionSource = interaction,
                                 indication = null
