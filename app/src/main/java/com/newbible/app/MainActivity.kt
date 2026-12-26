@@ -482,7 +482,7 @@ fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onOpenSettings: () ->
 
         HorizontalDivider(
             thickness = 1.dp,
-            color = Line.copy(alpha = 0.65f)
+            color = if (darkMode) Line.copy(alpha = 0.65f) else Color(0xFFD4D5CA)
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -512,7 +512,7 @@ fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onOpenSettings: () ->
                 Text("→", fontSize = 22.sp, color = Accent)
             }
 
-            HorizontalDivider(color = Line)
+            HorizontalDivider(color = if (darkMode) Line else Color(0xFFD4D5CA))
         }
     }
 }
