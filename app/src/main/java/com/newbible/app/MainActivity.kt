@@ -248,7 +248,7 @@ fun FloatingNavigation(
                 val interaction = remember { MutableInteractionSource() }
                 val pressed by interaction.collectIsPressedAsState()
                 val scale by animateFloatAsState(
-                    targetValue = if (pressed) 0.98f else 1f,
+                    targetValue = if (pressed) 0.94f else 1f,
                     animationSpec = spring(
                         dampingRatio = 0.55f,
                         stiffness = 420f
@@ -256,6 +256,12 @@ fun FloatingNavigation(
                     label = "organicNavPress"
                 )
                 val tint = if (selected) activeText else mutedText
+                val pillColor = when {
+                    selected && pressed && darkMode -> Color(0xFF252920)
+                    selected && pressed -> Color(0xFFB8AE95)
+                    selected -> activeColor
+                    else -> Color.Transparent
+                }
 
                 Column(
                     Modifier
@@ -265,16 +271,29 @@ fun FloatingNavigation(
                             scaleY = scale
                         }
                         .clip(CircleShape)
-                        .background(if (selected) activeColor else Color.Transparent)
+                        .background(pillColor)
                         .then(
-                            if (selected && !darkMode) {
+                            if (selected) {
                                 Modifier.drawBehind {
                                     drawRoundRect(
-                                        brush = Brush.linearGradient(
-                                            listOf(
-                                                Color(0x38645537),
-                                                Color.Transparent
-                                            )
+                                        brush = Brush.verticalGradient(
+                                            colors = if (pressed) {
+                                                listOf(
+                                                    if (darkMode) Color.Black.copy(alpha = 0.32f)
+                                                    else Color(0xFF786D55).copy(alpha = 0.28f),
+                                                    Color.Transparent,
+                                                    if (darkMode) Color.White.copy(alpha = 0.13f)
+                                                    else Color.White.copy(alpha = 0.55f)
+                                                )
+                                            } else {
+                                                listOf(
+                                                    if (darkMode) Color.Black.copy(alpha = 0.18f)
+                                                    else Color(0xFF786D55).copy(alpha = 0.18f),
+                                                    Color.Transparent,
+                                                    if (darkMode) Color.White.copy(alpha = 0.10f)
+                                                    else Color.White.copy(alpha = 0.45f)
+                                                )
+                                            }
                                         ),
                                         cornerRadius = CornerRadius(size.height / 2)
                                     )
