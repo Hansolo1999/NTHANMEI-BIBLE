@@ -417,7 +417,7 @@ fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onOpenSettings: () ->
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp)
             .padding(top = 44.dp, bottom = 115.dp),
-        verticalArrangement = Arrangement.spacedBy(36.dp)
+        verticalArrangement = Arrangement.spacedBy(28.dp)
     ) {
         Row(
             Modifier.fillMaxWidth(),
@@ -473,14 +473,17 @@ fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onOpenSettings: () ->
                 color = Ink
             )
 
-            HorizontalDivider(color = Line)
-
             Text(
                 "Scripture text coming soon",
                 fontSize = 13.sp,
                 color = Muted
             )
         }
+
+        HorizontalDivider(
+            thickness = 1.dp,
+            color = Line.copy(alpha = 0.65f)
+        )
 
         Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
             SectionLabel("EXPLORE")
