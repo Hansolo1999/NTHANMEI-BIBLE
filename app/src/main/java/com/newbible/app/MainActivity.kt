@@ -1,4 +1,7 @@
 package com.newbible.app
+
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.interaction.MutableInteractionSource
 
 
@@ -97,14 +100,14 @@ fun NewBibleApp() {
 
     MaterialTheme(
         colorScheme = if (darkMode) darkColorScheme(
-            primary = Color(0xFFC9C0A8),
-            background = Color(0xFF242119),
-            surface = Color(0xFF342F25),
-            surfaceVariant = Color(0xFF40392C),
-            onBackground = Color(0xFFF3EEE1),
-            onSurface = Color(0xFFF3EEE1),
-            onSurfaceVariant = Color(0xFFBDB29A),
-            outlineVariant = Color(0xFF554B3A)
+            primary = Color(0xFFA8B18A),
+            background = Color(0xFF171914),
+            surface = Color(0xFF22251F),
+            surfaceVariant = Color(0xFF292D25),
+            onBackground = Color(0xFFECEDE7),
+            onSurface = Color(0xFFECEDE7),
+            onSurfaceVariant = Color(0xFFAAADA1),
+            outlineVariant = Color(0xFF3A3D34)
         ) else lightColorScheme(
             primary = Color(0xFF6D6450),
             background = Color(0xFFF3EEE1),
@@ -206,122 +209,114 @@ fun FloatingNavigation(
 ) {
     val haptic = LocalHapticFeedback.current
     val labels = listOf("Home", "Books", "Library")
-    val icons = listOf("⌂", "▤", "♡")
-    val dock = if (darkMode) Color(0xFF40392C) else Color(0xFFE2DAC8)
-    val active = if (darkMode) Color(0xFF655B47) else Color(0xFFC9C0A8)
-    val ink = if (darkMode) Color(0xFFF3EEE1) else Color(0xFF2F2A20)
-    val muted = if (darkMode) Color(0xFFBDB29A) else Color(0xFF8C816B)
-    val shape = RoundedCornerShape(
-        topStart = 32.dp,
-        topEnd = 29.dp,
-        bottomEnd = 34.dp,
-        bottomStart = 28.dp
-    )
-    val barBounce = remember { Animatable(0f) }
+    val icons = listOf("⌂", "☰", "♡")
 
-    LaunchedEffect(selectedTab) {
-        barBounce.snapTo(-1f)
-        barBounce.animateTo(0.45f, spring(dampingRatio = 0.35f, stiffness = 300f))
-        barBounce.animateTo(0f, spring(dampingRatio = 0.30f, stiffness = 420f))
-    }
+    val dockColor = if (darkMode) Color(0xFF292D25) else Color(0xFFE2DAC8)
+    val activeColor = if (darkMode) Color(0xFF454B38) else Color(0xFFC9C0A8)
+    val activeText = if (darkMode) Color(0xFFECEDE7) else Color(0xFF2F2A20)
+    val mutedText = if (darkMode) Color(0xFFAAADA1) else Color(0xFF8C816B)
 
-    Box(
-        modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                scaleX = 1f + barBounce.value * 0.025f
-                scaleY = 1f + barBounce.value * 0.018f
-                translationY = -barBounce.value * 2f
-            }
-            .padding(horizontal = 17.dp, vertical = 12.dp)
-            .shadow(18.dp, shape)
-            .clip(shape)
-            .background(dock)
-            .border(1.dp, if (darkMode) Color(0xFF554B3A) else Color(0xFFD4CBB8), shape)
-            .padding(horizontal = 7.dp, vertical = 7.dp)
+    Column(
+        modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(64.dp)) {
-            val slotWidth = maxWidth / labels.size
-            val indicatorStretch = remember { Animatable(1f) }
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .shadow(
+                    14.dp,
+                    CircleShape,
+                    ambientColor = if (darkMode) Color.Black.copy(alpha = 0.25f)
+                    else Color(0x386E5F41),
+                    spotColor = if (darkMode) Color.Black.copy(alpha = 0.25f)
+                    else Color(0x386E5F41)
+                )
+                .clip(CircleShape)
+                .background(dockColor)
+                .border(
+                    1.dp,
+                    if (darkMode) Color.White.copy(alpha = 0.04f)
+                    else Color(0x80FFFCF2),
+                    CircleShape
+                )
+                .padding(7.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            labels.forEachIndexed { index, label ->
+                val selected = selectedTab == index
+                val interaction = remember { MutableInteractionSource() }
+                val pressed by interaction.collectIsPressedAsState()
+                val scale by animateFloatAsState(
+                    targetValue = if (pressed) 0.98f else 1f,
+                    animationSpec = spring(
+                        dampingRatio = 0.55f,
+                        stiffness = 420f
+                    ),
+                    label = "organicNavPress"
+                )
+                val tint = if (selected) activeText else mutedText
 
-            LaunchedEffect(selectedTab) {
-                indicatorStretch.snapTo(0.84f)
-                indicatorStretch.animateTo(1.13f, spring(dampingRatio = 0.38f, stiffness = 280f))
-                indicatorStretch.animateTo(1f, spring(dampingRatio = 0.32f, stiffness = 420f))
-            }
-
-            val indicatorOffset by animateDpAsState(
-                targetValue = slotWidth * selectedTab,
-                animationSpec = spring(dampingRatio = 0.62f, stiffness = 320f),
-                label = "organicSelection"
-            )
-
-            Box(
-                Modifier
-                    .offset(x = indicatorOffset)
-                    .graphicsLayer { scaleX = indicatorStretch.value }
-                    .width(slotWidth)
-                    .height(56.dp)
-                    .align(Alignment.CenterStart)
-                    .padding(horizontal = 3.dp)
-                    .background(active, RoundedCornerShape(24.dp))
-            )
-
-            Row(
-                Modifier.fillMaxSize(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                labels.forEachIndexed { index, label ->
-                    val selected = selectedTab == index
-                    val interaction = remember { MutableInteractionSource() }
-                    val pressed by interaction.collectIsPressedAsState()
-                    val scale by animateFloatAsState(
-                        targetValue = if (pressed) 1.10f else if (selected) 1.02f else 1f,
-                        animationSpec = spring(dampingRatio = 0.48f, stiffness = 380f),
-                        label = "navigationPress"
-                    )
-                    val lift by animateDpAsState(
-                        targetValue = if (pressed) 5.dp else 0.dp,
-                        animationSpec = spring(dampingRatio = 0.5f, stiffness = 400f),
-                        label = "navigationLift"
-                    )
-                    val tint by animateColorAsState(
-                        if (selected) ink else muted,
-                        label = "navigationTint"
-                    )
-
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .clip(RoundedCornerShape(24.dp))
-                            .graphicsLayer {
-                                scaleX = scale
-                                scaleY = scale
-                                translationY = -lift.toPx()
-                            }
-                            .clickable(
-                                interactionSource = interaction,
-                                indication = null
-                            ) {
-                                haptic.performHapticFeedback(HapticFeedbackType.KeyboardTap)
-                                onSelect(index)
-                            },
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(icons[index], fontSize = if (selected) 25.sp else 22.sp, color = tint)
-                        Text(
-                            label,
-                            fontSize = if (selected) 12.sp else 10.sp,
-                            color = tint,
-                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                        }
+                        .clip(CircleShape)
+                        .background(if (selected) activeColor else Color.Transparent)
+                        .then(
+                            if (selected && !darkMode) {
+                                Modifier.drawBehind {
+                                    drawRoundRect(
+                                        brush = Brush.linearGradient(
+                                            listOf(
+                                                Color(0x38645537),
+                                                Color.Transparent
+                                            )
+                                        ),
+                                        cornerRadius = CornerRadius(size.height / 2)
+                                    )
+                                }
+                            } else Modifier
                         )
-                    }
+                        .clickable(
+                            interactionSource = interaction,
+                            indication = null
+                        ) {
+                            haptic.performHapticFeedback(HapticFeedbackType.KeyboardTap)
+                            onSelect(index)
+                        }
+                        .padding(top = 10.dp, bottom = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(icons[index], fontSize = 16.sp, color = tint)
+                    Text(
+                        label,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = tint
+                    )
                 }
             }
         }
+
+        Spacer(Modifier.height(10.dp))
+
+        Box(
+            Modifier
+                .width(108.dp)
+                .height(4.dp)
+                .clip(CircleShape)
+                .background(
+                    if (darkMode) Color(0xFF555B48)
+                    else Color(0xFFC2B8A0).copy(alpha = 0.7f)
+                )
+        )
+
+        Spacer(Modifier.height(6.dp))
     }
 }
 
@@ -345,18 +340,6 @@ fun HomeScreen(
     Column(
         Modifier
             .fillMaxSize()
-            .background(
-                Brush.radialGradient(
-                    colors = if (darkMode) listOf(
-                        Color(0xFF40392C),
-                        Color(0xFF242119)
-                    ) else listOf(
-                        Color(0xFFFAF6EC),
-                        Color(0xFFF3EEE1)
-                    ),
-                    radius = 950f
-                )
-            )
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp)
             .padding(top = 44.dp, bottom = 115.dp),
