@@ -427,16 +427,10 @@ fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onOpenSettings: () ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     "NTHANMEI BIBLE",
-                    fontSize = 14.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = 2.5.sp,
+                    letterSpacing = 3.sp,
                     color = Accent
-                )
-                Text(
-                    "Grow closer to the Word.",
-                    fontSize = 23.sp,
-                    fontFamily = FontFamily.Serif,
-                    color = Ink
                 )
 
             }
@@ -469,6 +463,7 @@ fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onOpenSettings: () ->
             }
         }
 
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
             SectionLabel("DAILY SCRIPTURE")
             Box(
@@ -521,23 +516,48 @@ fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onOpenSettings: () ->
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
-            SectionLabel("GROW IN FAITH")
+            SectionLabel("YOUR JOURNEY")
             Row(
                 Modifier
                     .fillMaxWidth()
                     .background(scheme.surfaceVariant, RoundedCornerShape(23.dp))
                     .border(1.dp, Line, RoundedCornerShape(23.dp))
+                    .clickable { onOpenBible() }
                     .padding(19.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Reading plans", fontSize = 19.sp, fontFamily = FontFamily.Serif, color = Ink)
-                    Text("Guided paths through Scripture", fontSize = 12.sp, color = Muted)
+                    Text("Continue reading", fontSize = 19.sp, fontFamily = FontFamily.Serif, color = Ink)
+                    Text("Choose a book to begin", fontSize = 12.sp, color = Muted)
                 }
                 Text("→", fontSize = 23.sp, color = Accent)
             }
         }
+
+        Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+            SectionLabel("EXPLORE")
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ExploreCard("The Bible", "73 books", Modifier.weight(1f), onOpenBible)
+                ExploreCard("Reading plans", "Coming soon", Modifier.weight(1f))
+            }
+        }
+    }
+}
+}
+
+@Composable
+fun ExploreCard(title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
+    Column(
+        modifier
+            .clickable { onClick() }
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(23.dp))
+            .border(1.dp, Line, RoundedCornerShape(23.dp))
+            .padding(17.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(title, fontSize = 17.sp, fontFamily = FontFamily.Serif, color = Ink)
+        Text(subtitle, fontSize = 11.sp, color = Muted)
     }
 }
 
