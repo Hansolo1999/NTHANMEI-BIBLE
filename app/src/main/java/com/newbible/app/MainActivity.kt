@@ -408,8 +408,21 @@ fun FloatingNavigation(
 }
 
 @Composable
-fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onOpenSettings: () -> Unit, onToggleTheme: () -> Unit) {
+fun HomeScreen(
+    darkMode: Boolean,
+    onOpenBible: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onToggleTheme: () -> Unit
+) {
     val scheme = MaterialTheme.colorScheme
+    val pebbleShape = RoundedCornerShape(
+        topStart = 19.dp,
+        topEnd = 16.dp,
+        bottomEnd = 20.dp,
+        bottomStart = 17.dp
+    )
+    val dividerColor = if (darkMode) Line.copy(alpha = 0.65f)
+        else Color(0xFFD4CBB8)
 
     Column(
         Modifier
@@ -417,75 +430,92 @@ fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onOpenSettings: () ->
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp)
             .padding(top = 44.dp, bottom = 115.dp),
-        verticalArrangement = Arrangement.spacedBy(28.dp)
+        verticalArrangement = Arrangement.spacedBy(26.dp)
     ) {
         Row(
-            Modifier.fillMaxWidth(),
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp, bottom = 10.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 "NTHANMEI BIBLE",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 3.sp,
-                color = Accent
+                fontSize = 11.5.sp,
+                fontWeight = FontWeight.Medium,
+                letterSpacing = 2.2.sp,
+                color = Muted
             )
 
             Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
                     Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(scheme.surfaceVariant, CircleShape)
-                        .border(1.dp, Line, CircleShape)
+                        .size(width = 40.dp, height = 38.dp)
+                        .shadow(3.dp, pebbleShape)
+                        .clip(pebbleShape)
+                        .background(scheme.surfaceVariant)
                         .clickable { onOpenSettings() },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("⚙", fontSize = 21.sp, color = Accent)
+                    Text("⚙", fontSize = 18.sp, color = Accent)
                 }
 
                 Box(
                     Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(scheme.surfaceVariant, CircleShape)
-                        .border(1.dp, Line, CircleShape)
+                        .size(width = 40.dp, height = 38.dp)
+                        .shadow(3.dp, pebbleShape)
+                        .clip(pebbleShape)
+                        .background(scheme.surfaceVariant)
                         .clickable { onToggleTheme() },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(if (darkMode) "☾" else "☼", fontSize = 23.sp, color = Accent)
+                    Text(
+                        if (darkMode) "☾" else "☼",
+                        fontSize = 21.sp,
+                        color = Accent
+                    )
                 }
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Column(
+            Modifier.padding(top = 2.dp, bottom = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
             SectionLabel("DAILY SCRIPTURE")
 
             Text(
                 "Make space for the words that matter.",
-                fontSize = 30.sp,
-                lineHeight = 39.sp,
+                fontSize = 33.sp,
+                lineHeight = 40.sp,
+                fontWeight = FontWeight.Medium,
                 fontFamily = FontFamily.Serif,
                 color = Ink
             )
 
-            Text(
-                "Scripture text coming soon",
-                fontSize = 13.sp,
-                color = Muted
-            )
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Today's reading · Scripture text coming soon",
+                    fontSize = 11.sp,
+                    color = Muted
+                )
+                Text("✦", fontSize = 14.sp, color = Accent)
+            }
         }
 
         HorizontalDivider(
             thickness = 1.dp,
-            color = if (darkMode) Line.copy(alpha = 0.65f) else Color(0xFFD4D5CA)
+            color = dividerColor
         )
 
-        Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             SectionLabel("EXPLORE")
 
             Row(
@@ -495,11 +525,12 @@ fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onOpenSettings: () ->
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(
                         "Reading plans",
-                        fontSize = 20.sp,
+                        fontSize = 22.sp,
                         fontFamily = FontFamily.Serif,
+                        fontWeight = FontWeight.SemiBold,
                         color = Ink
                     )
                     Text(
@@ -509,13 +540,17 @@ fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onOpenSettings: () ->
                     )
                 }
 
-                Text("→", fontSize = 22.sp, color = Accent)
+                Text("→", fontSize = 21.sp, color = Accent)
             }
 
-            HorizontalDivider(color = if (darkMode) Line else Color(0xFFD4D5CA))
+            HorizontalDivider(
+                thickness = 1.dp,
+                color = dividerColor
+            )
         }
     }
 }
+
 @Composable
 fun ExploreCard(title: String, subtitle: String, modifier: Modifier = Modifier, onClick: () -> Unit = {}) {
     Column(
