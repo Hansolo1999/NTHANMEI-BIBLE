@@ -97,23 +97,23 @@ fun NewBibleApp() {
 
     MaterialTheme(
         colorScheme = if (darkMode) darkColorScheme(
-            primary = Color(0xFFA8B18A),
-            background = Color(0xFF171914),
-            surface = Color(0xFF22251F),
-            surfaceVariant = Color(0xFF292D25),
-            onBackground = Color(0xFFECEDE7),
-            onSurface = Color(0xFFECEDE7),
-            onSurfaceVariant = Color(0xFFAAADA1),
-            outlineVariant = Color(0xFF3A3D34)
+            primary = Color(0xFFC9C0A8),
+            background = Color(0xFF242119),
+            surface = Color(0xFF342F25),
+            surfaceVariant = Color(0xFF40392C),
+            onBackground = Color(0xFFF3EEE1),
+            onSurface = Color(0xFFF3EEE1),
+            onSurfaceVariant = Color(0xFFBDB29A),
+            outlineVariant = Color(0xFF554B3A)
         ) else lightColorScheme(
-            primary = Olive,
-            background = Color(0xFFF1F2EC),
-            surface = Color.White,
-            surfaceVariant = Color(0xFFF5F6F0),
-            onBackground = Color(0xFF20211D),
-            onSurface = Color(0xFF20211D),
-            onSurfaceVariant = Color(0xFF898A81),
-            outlineVariant = Color(0xFFECEDE7)
+            primary = Color(0xFF6D6450),
+            background = Color(0xFFF3EEE1),
+            surface = Color(0xFFE7E0CF),
+            surfaceVariant = Color(0xFFE7E0CF),
+            onBackground = Color(0xFF2F2A20),
+            onSurface = Color(0xFF2F2A20),
+            onSurfaceVariant = Color(0xFF8C816B),
+            outlineVariant = Color(0xFFC9C0A8)
         )
     ) {
         Surface(Modifier.fillMaxSize(), color = Paper, contentColor = Ink) {
@@ -204,14 +204,19 @@ fun FloatingNavigation(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val scheme = MaterialTheme.colorScheme
     val haptic = LocalHapticFeedback.current
     val labels = listOf("Home", "Books", "Library")
     val icons = listOf("⌂", "▤", "♡")
-    val shape = RoundedCornerShape(36.dp)
-
-    val glass = scheme.surface.copy(alpha = if (darkMode) 0.30f else 0.015f)
-    val edge = Color.White.copy(alpha = if (darkMode) 0.22f else 0.14f)
+    val dock = if (darkMode) Color(0xFF40392C) else Color(0xFFE2DAC8)
+    val active = if (darkMode) Color(0xFF655B47) else Color(0xFFC9C0A8)
+    val ink = if (darkMode) Color(0xFFF3EEE1) else Color(0xFF2F2A20)
+    val muted = if (darkMode) Color(0xFFBDB29A) else Color(0xFF8C816B)
+    val shape = RoundedCornerShape(
+        topStart = 32.dp,
+        topEnd = 29.dp,
+        bottomEnd = 34.dp,
+        bottomStart = 28.dp
+    )
     val barBounce = remember { Animatable(0f) }
 
     LaunchedEffect(selectedTab) {
@@ -224,101 +229,42 @@ fun FloatingNavigation(
         modifier
             .fillMaxWidth()
             .graphicsLayer {
-                scaleX = 1f + barBounce.value * 0.035f
-                scaleY = 1f + barBounce.value * 0.025f
-                translationY = -barBounce.value * 3f
+                scaleX = 1f + barBounce.value * 0.025f
+                scaleY = 1f + barBounce.value * 0.018f
+                translationY = -barBounce.value * 2f
             }
             .padding(horizontal = 17.dp, vertical = 12.dp)
-            .shadow(28.dp, shape)
+            .shadow(18.dp, shape)
             .clip(shape)
-            .hazeEffect(
-                state = hazeState,
-                style = HazeStyle(
-                    backgroundColor = scheme.surface.copy(alpha = if (darkMode) 1f else 0.18f),
-                    tints = listOf(HazeTint(glass)),
-                    blurRadius = 50.dp,
-                    noiseFactor = 0.08f
-                )
-            )
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        Color.White.copy(alpha = if (darkMode) 0.20f else 0.08f),
-                        glass,
-                        scheme.primary.copy(alpha = if (darkMode) 0.38f else 0.02f)
-                    )
-                )
-            )
-            .background(
-                Brush.linearGradient(
-                    listOf(
-                        Color.White.copy(alpha = if (darkMode) 0.10f else 0.14f),
-                        Color.Transparent,
-                        Color.White.copy(alpha = if (darkMode) 0f else 0.06f)
-                    )
-                )
-            )
-            .border(
-                1.dp,
-                Brush.verticalGradient(
-                    listOf(edge, scheme.onSurface.copy(alpha = 0.08f))
-                ),
-                shape
-            )
+            .background(dock)
+            .border(1.dp, if (darkMode) Color(0xFF554B3A) else Color(0xFFD4CBB8), shape)
             .padding(horizontal = 7.dp, vertical = 7.dp)
     ) {
-        BoxWithConstraints(
-            Modifier.fillMaxWidth().height(64.dp)
-        ) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(64.dp)) {
             val slotWidth = maxWidth / labels.size
             val indicatorStretch = remember { Animatable(1f) }
 
             LaunchedEffect(selectedTab) {
                 indicatorStretch.snapTo(0.84f)
-                indicatorStretch.animateTo(
-                    1.13f,
-                    spring(dampingRatio = 0.38f, stiffness = 280f)
-                )
-                indicatorStretch.animateTo(
-                    1f,
-                    spring(dampingRatio = 0.32f, stiffness = 420f)
-                )
+                indicatorStretch.animateTo(1.13f, spring(dampingRatio = 0.38f, stiffness = 280f))
+                indicatorStretch.animateTo(1f, spring(dampingRatio = 0.32f, stiffness = 420f))
             }
 
             val indicatorOffset by animateDpAsState(
                 targetValue = slotWidth * selectedTab,
-                animationSpec = spring(
-                    dampingRatio = 0.62f,
-                    stiffness = 320f
-                ),
-                label = "glassSelection"
+                animationSpec = spring(dampingRatio = 0.62f, stiffness = 320f),
+                label = "organicSelection"
             )
 
             Box(
                 Modifier
                     .offset(x = indicatorOffset)
-                    .graphicsLayer {
-                        scaleX = indicatorStretch.value
-                    }
+                    .graphicsLayer { scaleX = indicatorStretch.value }
                     .width(slotWidth)
-                    .height(60.dp)
+                    .height(56.dp)
                     .align(Alignment.CenterStart)
-                    .padding(horizontal = 2.dp)
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                Color.White.copy(alpha = if (darkMode) 0.20f else 0.78f),
-                                scheme.primary.copy(alpha = if (darkMode) 0.42f else 0.30f),
-                                scheme.primary.copy(alpha = if (darkMode) 0.25f else 0.18f)
-                            )
-                        ),
-                        CircleShape
-                    )
-                    .border(
-                        1.dp,
-                        scheme.primary.copy(alpha = if (darkMode) 0.55f else 0.45f),
-                        CircleShape
-                    )
+                    .padding(horizontal = 3.dp)
+                    .background(active, RoundedCornerShape(24.dp))
             )
 
             Row(
@@ -331,28 +277,17 @@ fun FloatingNavigation(
                     val interaction = remember { MutableInteractionSource() }
                     val pressed by interaction.collectIsPressedAsState()
                     val scale by animateFloatAsState(
-                        targetValue = if (pressed) 1.16f else if (selected) 1.02f else 1f,
-                        animationSpec = spring(
-                            dampingRatio = 0.48f,
-                            stiffness = 380f
-                        ),
+                        targetValue = if (pressed) 1.10f else if (selected) 1.02f else 1f,
+                        animationSpec = spring(dampingRatio = 0.48f, stiffness = 380f),
                         label = "navigationPress"
                     )
                     val lift by animateDpAsState(
-                        targetValue = if (pressed) 7.dp else 0.dp,
-                        animationSpec = spring(
-                            dampingRatio = 0.5f,
-                            stiffness = 400f
-                        ),
+                        targetValue = if (pressed) 5.dp else 0.dp,
+                        animationSpec = spring(dampingRatio = 0.5f, stiffness = 400f),
                         label = "navigationLift"
                     )
-                    val pressGlow by animateFloatAsState(
-                        targetValue = if (pressed) 1f else 0f,
-                        animationSpec = spring(stiffness = 350f),
-                        label = "navigationGlow"
-                    )
                     val tint by animateColorAsState(
-                        if (selected) scheme.primary else scheme.onSurfaceVariant.copy(alpha = 0.65f),
+                        if (selected) ink else muted,
                         label = "navigationTint"
                     )
 
@@ -366,28 +301,11 @@ fun FloatingNavigation(
                                 scaleY = scale
                                 translationY = -lift.toPx()
                             }
-                            .background(
-                                Brush.verticalGradient(
-                                    listOf(
-                                        Color.White.copy(alpha = pressGlow * 0.48f),
-                                        scheme.primary.copy(alpha = pressGlow * 0.22f),
-                                        Color.White.copy(alpha = pressGlow * 0.12f)
-                                    )
-                                ),
-                                RoundedCornerShape(24.dp)
-                            )
-                            .border(
-                                1.dp,
-                                Color.White.copy(alpha = pressGlow * 0.65f),
-                                RoundedCornerShape(24.dp)
-                            )
                             .clickable(
                                 interactionSource = interaction,
                                 indication = null
                             ) {
-                                haptic.performHapticFeedback(
-                                    HapticFeedbackType.KeyboardTap
-                                )
+                                haptic.performHapticFeedback(HapticFeedbackType.KeyboardTap)
                                 onSelect(index)
                             },
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -427,6 +345,18 @@ fun HomeScreen(
     Column(
         Modifier
             .fillMaxSize()
+            .background(
+                Brush.radialGradient(
+                    colors = if (darkMode) listOf(
+                        Color(0xFF40392C),
+                        Color(0xFF242119)
+                    ) else listOf(
+                        Color(0xFFFAF6EC),
+                        Color(0xFFF3EEE1)
+                    ),
+                    radius = 950f
+                )
+            )
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp)
             .padding(top = 44.dp, bottom = 115.dp),
