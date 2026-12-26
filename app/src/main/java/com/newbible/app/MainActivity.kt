@@ -538,6 +538,7 @@ fun HomeScreen(darkMode: Boolean, onOpenBible: () -> Unit, onOpenSettings: () ->
                 Text("→", fontSize = 23.sp, color = Accent)
             }
         }
+    }
 }
 
 @Composable
