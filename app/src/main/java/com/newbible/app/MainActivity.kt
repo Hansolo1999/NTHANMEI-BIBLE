@@ -269,36 +269,17 @@ fun FloatingNavigation(
                         .graphicsLayer {
                             scaleX = scale
                             scaleY = scale
+                            translationY = if (pressed) 2.dp.toPx() else 0f
                         }
                         .clip(CircleShape)
                         .background(pillColor)
-                        .then(
-                            if (selected) {
-                                Modifier.drawBehind {
-                                    drawRoundRect(
-                                        brush = Brush.verticalGradient(
-                                            colors = if (pressed) {
-                                                listOf(
-                                                    if (darkMode) Color.Black.copy(alpha = 0.32f)
-                                                    else Color(0xFF786D55).copy(alpha = 0.28f),
-                                                    Color.Transparent,
-                                                    if (darkMode) Color.White.copy(alpha = 0.13f)
-                                                    else Color.White.copy(alpha = 0.55f)
-                                                )
-                                            } else {
-                                                listOf(
-                                                    if (darkMode) Color.Black.copy(alpha = 0.18f)
-                                                    else Color(0xFF786D55).copy(alpha = 0.18f),
-                                                    Color.Transparent,
-                                                    if (darkMode) Color.White.copy(alpha = 0.10f)
-                                                    else Color.White.copy(alpha = 0.45f)
-                                                )
-                                            }
-                                        ),
-                                        cornerRadius = CornerRadius(size.height / 2)
-                                    )
-                                }
-                            } else Modifier
+                        .border(
+                            1.dp,
+                            if (selected && pressed) {
+                                if (darkMode) Color.Black.copy(alpha = 0.22f)
+                                else Color(0xFF786D55).copy(alpha = 0.22f)
+                            } else Color.Transparent,
+                            CircleShape
                         )
                         .clickable(
                             interactionSource = interaction,
