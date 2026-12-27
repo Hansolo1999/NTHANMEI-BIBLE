@@ -238,8 +238,9 @@ fun FloatingNavigation(
                 .hazeEffect(
                     state = hazeState,
                     style = HazeStyle(
-                        blurRadius = 28.dp,
                         backgroundColor = if (darkMode) Color(0xCC1F2318) else Color(0xCCE8DDBE),
+                        tints = emptyList(),
+                        blurRadius = 28.dp,
                         noiseFactor = 0.14f
                     )
                 )
