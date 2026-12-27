@@ -137,7 +137,7 @@ interface BibleDao {
         ReadingHistoryEntity::class
     ],
     version = 3,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class BibleDatabase : RoomDatabase() {
     abstract fun bibleDao(): BibleDao
