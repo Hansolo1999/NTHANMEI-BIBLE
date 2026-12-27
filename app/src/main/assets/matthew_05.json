@@ -4,7 +4,9 @@
   "verses": [
     {
       "verse": 1,
-      "text": "Jisu rui mei kangdai ta tei hou lana, luanghbut khou ku the, kumna kamei khou tei dungkei kan mei tang, kaziap nun rui kadaeng khou guang the."
+      "text": "Jisu rui mei kangdai ta tei hou lana, luanghbut khou ku the, kumna kamei khou tei dungkei kan mei tang, kaziap nun rui kadaeng khou guang the.",
+      "heading": "Kaohliang singmei sangaichangmei",
+      "ref": "(Lk 6.20-26)"
     },
     {
       "verse": 2,
@@ -205,7 +207,7 @@
     },
     {
       "verse": 48,
-      "text": "Kumpui jaeng rui tingkao thang bammei nang Pu rui nthuimei kumna nangniu ni nthui nina ye.” Tipatmei lam"
+      "text": "Kumpui jaeng rui tingkao thang bammei nang Pu rui nthuimei kumna nangniu ni nthui nina ye.”"
     }
   ]
 }

@@ -4,7 +4,9 @@
   "verses": [
     {
       "verse": 1,
-      "text": "Jisu rui mi guai hei salou tang lana, Galilee mpatlouna Jordan paeng thang Judea ram khou tat kan the."
+      "text": "Jisu rui mi guai hei salou tang lana, Galilee mpatlouna Jordan paeng thang Judea ram khou tat kan the.",
+      "heading": "Nou Muhmei lam khou Dinhloumei",
+      "ref": "(Mk 10.1-12)"
     },
     {
       "verse": 2,
@@ -124,7 +126,7 @@
     },
     {
       "verse": 30,
-      "text": "Tiki reimei sumei nun tei nkhammei su puni, khatni nkhammei nun tei reimei su puni.” Drakha Lau Khou Taanhmei Nun"
+      "text": "Tiki reimei sumei nun tei nkhammei su puni, khatni nkhammei nun tei reimei su puni.”"
     }
   ]
 }
