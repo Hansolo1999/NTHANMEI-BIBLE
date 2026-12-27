@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -735,25 +736,47 @@ fun BibleReaderScreen(
         if (verses.isNotEmpty()) {
             Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
                 verses.forEach { verse ->
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Text(
-                            verse.verse.toString(),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Accent,
-                            modifier = Modifier.padding(top = 5.dp)
-                        )
-                        Text(
-                            verse.text,
-                            fontSize = 18.sp,
-                            lineHeight = 30.sp,
-                            color = Ink,
-                            fontFamily = FontFamily.Serif,
-                            modifier = Modifier.weight(1f)
-                        )
+                    Column {
+                        if (!verse.heading.isNullOrBlank()) {
+                            Text(
+                                verse.heading,
+                                fontSize = 17.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Ink,
+                                fontFamily = FontFamily.Serif,
+                                modifier = Modifier.padding(bottom = 4.dp)
+                            )
+                        }
+                        if (!verse.ref.isNullOrBlank()) {
+                            Text(
+                                verse.ref,
+                                fontSize = 13.sp,
+                                fontStyle = FontStyle.Italic,
+                                color = Muted,
+                                fontFamily = FontFamily.Serif,
+                                modifier = Modifier.padding(bottom = 6.dp)
+                            )
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Text(
+                                verse.verse.toString(),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Accent,
+                                modifier = Modifier.padding(top = 5.dp)
+                            )
+                            Text(
+                                verse.text,
+                                fontSize = 18.sp,
+                                lineHeight = 30.sp,
+                                color = Ink,
+                                fontFamily = FontFamily.Serif,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
             }
