@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.newbible.app.data.CatholicBookCatalog
 import com.newbible.app.data.EnglishBookNames
+import com.newbible.app.data.VerseEntity
 
 private val Olive = Color(0xFF858C65)
 private val Accent: Color @Composable get() = MaterialTheme.colorScheme.primary
@@ -75,7 +76,7 @@ fun NewBibleApp() {
     val preferences = remember { AppPreferences(context) }
     val database = remember { BibleDatabase.getInstance(context) }
     LaunchedEffect(database) {
-        BibleDatabaseSeeder.initialize(database)
+        BibleDatabaseSeeder.initialize(database, context)
     }
     val darkMode by preferences.darkMode.collectAsState(initial = false)
     val scope = rememberCoroutineScope()
@@ -160,6 +161,7 @@ fun NewBibleApp() {
                             else -> BibleReaderScreen(
                                 book = selectedBook!!,
                                 chapter = selectedChapter,
+                                database = database,
                                 onBack = { selectedChapter = 0 }
                             )
                         }
@@ -664,9 +666,26 @@ fun ChapterSelectionScreen(
 fun BibleReaderScreen(
     book: Pair<String, Int>,
     chapter: Int,
+    database: BibleDatabase,
     onBack: () -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
+    var verses by remember(book, chapter) {
+        mutableStateOf<List<VerseEntity>>(emptyList())
+    }
+
+    LaunchedEffect(database, book, chapter) {
+        val index = EnglishBookNames.names.indexOf(book.first)
+        verses = if (index >= 0) {
+            database.bibleDao().getChapter(
+                "RONGMEI-CATHOLIC",
+                CatholicBookCatalog.books[index].id,
+                chapter
+            )
+        } else {
+            emptyList()
+        }
+    }
 
     Column(
         Modifier
@@ -713,36 +732,38 @@ fun BibleReaderScreen(
         HorizontalDivider(color = Line)
         Spacer(Modifier.height(35.dp))
 
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(scheme.surfaceVariant)
-                .border(1.dp, Line, RoundedCornerShape(24.dp))
-                .padding(22.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    "SCRIPTURE UNAVAILABLE",
-                    fontSize = 10.sp,
-                    letterSpacing = 1.5.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Accent
-                )
-                Text(
-                    "This chapter is waiting for its words.",
-                    fontSize = 23.sp,
-                    lineHeight = 31.sp,
-                    fontFamily = FontFamily.Serif,
-                    color = Ink
-                )
-                Text(
-                    "Import a licensed Bible translation to read this chapter offline.",
-                    fontSize = 13.sp,
-                    lineHeight = 21.sp,
-                    color = Muted
-                )
+        if (verses.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
+                verses.forEach { verse ->
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Text(
+                            verse.verse.toString(),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Accent,
+                            modifier = Modifier.padding(top = 5.dp)
+                        )
+                        Text(
+                            verse.text,
+                            fontSize = 18.sp,
+                            lineHeight = 30.sp,
+                            color = Ink,
+                            fontFamily = FontFamily.Serif,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
             }
+        } else {
+            Text(
+                "This chapter is not available yet.",
+                fontSize = 16.sp,
+                lineHeight = 25.sp,
+                color = Muted
+            )
         }
     }
 }

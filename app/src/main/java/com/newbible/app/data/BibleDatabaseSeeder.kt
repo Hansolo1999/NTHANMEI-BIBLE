@@ -1,10 +1,12 @@
 package com.newbible.app.data
 
+import android.content.Context
 import androidx.room.withTransaction
+import org.json.JSONObject
 
 object BibleDatabaseSeeder {
 
-    suspend fun initialize(database: BibleDatabase) {
+    suspend fun initialize(database: BibleDatabase, context: Context) {
         database.withTransaction {
             val dao = database.bibleDao()
 
@@ -31,6 +33,28 @@ object BibleDatabaseSeeder {
                     isAvailable = false
                 )
             )
+
+            val existing = dao.getChapter("RONGMEI-CATHOLIC", "matthew", 1)
+
+            if (existing.isEmpty()) {
+                val json = context.assets.open("matthew_01.json")
+                    .bufferedReader()
+                    .use { it.readText() }
+
+                val verses = JSONObject(json).getJSONArray("verses")
+                val entities = (0 until verses.length()).map { index ->
+                    val verse = verses.getJSONObject(index)
+                    VerseEntity(
+                        translationId = "RONGMEI-CATHOLIC",
+                        bookId = "matthew",
+                        chapter = 1,
+                        verse = verse.getInt("verse"),
+                        text = verse.getString("text")
+                    )
+                }
+
+                dao.insertVerses(entities)
+            }
         }
     }
 }
