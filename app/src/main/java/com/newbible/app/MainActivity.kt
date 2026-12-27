@@ -762,7 +762,7 @@ fun BibleReaderScreen(
                             verticalAlignment = Alignment.Top
                         ) {
                             Text(
-                                verse.verse.toString() + (if (verse.heading != null) "H" else "") + (if (verse.ref != null) "R" else ""),
+                                verse.verse.toString(),
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Accent,
