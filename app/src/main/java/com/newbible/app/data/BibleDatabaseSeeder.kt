@@ -34,26 +34,29 @@ object BibleDatabaseSeeder {
                 )
             )
 
-            val existing = dao.getChapter("RONGMEI-CATHOLIC", "matthew", 1)
+            for (chapter in 1..28) {
+                val existing = dao.getChapter("RONGMEI-CATHOLIC", "matthew", chapter)
 
-            if (existing.isEmpty()) {
-                val json = context.assets.open("matthew_01.json")
-                    .bufferedReader()
-                    .use { it.readText() }
+                if (existing.isEmpty()) {
+                    val assetName = "matthew_%02d.json".format(chapter)
+                    val json = context.assets.open(assetName)
+                        .bufferedReader()
+                        .use { it.readText() }
 
-                val verses = JSONObject(json).getJSONArray("verses")
-                val entities = (0 until verses.length()).map { index ->
-                    val verse = verses.getJSONObject(index)
-                    VerseEntity(
-                        translationId = "RONGMEI-CATHOLIC",
-                        bookId = "matthew",
-                        chapter = 1,
-                        verse = verse.getInt("verse"),
-                        text = verse.getString("text")
-                    )
+                    val verses = JSONObject(json).getJSONArray("verses")
+                    val entities = (0 until verses.length()).map { index ->
+                        val verse = verses.getJSONObject(index)
+                        VerseEntity(
+                            translationId = "RONGMEI-CATHOLIC",
+                            bookId = "matthew",
+                            chapter = chapter,
+                            verse = verse.getInt("verse"),
+                            text = verse.getString("text")
+                        )
+                    }
+
+                    dao.insertVerses(entities)
                 }
-
-                dao.insertVerses(entities)
             }
         }
     }
