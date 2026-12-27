@@ -235,7 +235,14 @@ fun FloatingNavigation(
                     else Color(0x386E5F41)
                 )
                 .clip(CircleShape)
-                .background(dockColor)
+                .hazeEffect(
+                    state = hazeState,
+                    style = HazeStyle(
+                        blurRadius = 28.dp,
+                        backgroundColor = if (darkMode) Color(0xCC1F2318) else Color(0xCCE8DDBE),
+                        noiseFactor = 0.14f
+                    )
+                )
                 .border(
                     1.dp,
                     if (darkMode) Color.White.copy(alpha = 0.04f)
@@ -306,20 +313,6 @@ fun FloatingNavigation(
             }
         }
 
-        Spacer(Modifier.height(10.dp))
-
-        Box(
-            Modifier
-                .width(108.dp)
-                .height(4.dp)
-                .clip(CircleShape)
-                .background(
-                    if (darkMode) Color(0xFF555B48)
-                    else Color(0xFFC2B8A0).copy(alpha = 0.7f)
-                )
-        )
-
-        Spacer(Modifier.height(6.dp))
     }
 }
 
