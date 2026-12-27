@@ -194,6 +194,7 @@ abstract class BibleDatabase : RoomDatabase() {
                     "new_bible.db"
                 )
                     .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .createFromAsset("bible.db")
                     .build()
                     .also { INSTANCE = it }
             }
