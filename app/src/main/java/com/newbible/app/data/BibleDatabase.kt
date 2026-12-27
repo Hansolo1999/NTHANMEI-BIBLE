@@ -51,7 +51,9 @@ data class VerseEntity(
     val bookId: String,
     val chapter: Int,
     val verse: Int,
-    val text: String
+    val text: String,
+    val heading: String? = null,
+    val ref: String? = null
 )
 
 @Entity(tableName = "bookmarks", indices = [Index(value = ["translationId", "bookId", "chapter"])])
@@ -134,7 +136,7 @@ interface BibleDao {
         BookmarkEntity::class,
         ReadingHistoryEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class BibleDatabase : RoomDatabase() {
@@ -174,6 +176,13 @@ abstract class BibleDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE verses ADD COLUMN heading TEXT")
+                db.execSQL("ALTER TABLE verses ADD COLUMN ref TEXT")
+            }
+        }
+
         @Volatile
         private var INSTANCE: BibleDatabase? = null
 
@@ -184,7 +193,7 @@ abstract class BibleDatabase : RoomDatabase() {
                     BibleDatabase::class.java,
                     "new_bible.db"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { INSTANCE = it }
             }

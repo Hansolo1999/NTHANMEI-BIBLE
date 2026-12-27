@@ -51,7 +51,9 @@ object BibleDatabaseSeeder {
                             bookId = "matthew",
                             chapter = chapter,
                             verse = verse.getInt("verse"),
-                            text = verse.getString("text")
+                            text = verse.getString("text"),
+                            heading = if (verse.has("heading")) verse.getString("heading") else null,
+                            ref = if (verse.has("ref")) verse.getString("ref") else null
                         )
                     }
 

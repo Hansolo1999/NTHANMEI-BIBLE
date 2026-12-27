@@ -24,11 +24,14 @@
     },
     {
       "verse": 6,
-      "text": "“Nthanmei puat tei si nun khang ti riu; khatni nangtuang kangranmei tau tei guak nun hu khou phailou riu; rammethei kaniu rui hei tei kaniu phai rui kadim bin puni akhatni karih patna nang ta sou kabiu puni."
+      "text": "“Nthanmei puat tei si nun khang ti riu; khatni nangtuang kangranmei tau tei guak nun hu khou phailou riu; rammethei kaniu rui hei tei kaniu phai rui kadim bin puni akhatni karih patna nang ta sou kabiu puni.",
+      "heading": "Nthanmei ta ti Mphuammei"
     },
     {
       "verse": 7,
-      "text": "“Nei yo, kummethei nangkhang tilou puni; phu wo, kummethei nang mphang puni; nchou wo, kummethei nang khang kaikham laanlou puni."
+      "text": "“Nei yo, kummethei nangkhang tilou puni; phu wo, kummethei nang mphang puni; nchou wo, kummethei nang khang kaikham laanlou puni.",
+      "heading": "Nei yo, Phu yo, Nchou wo",
+      "ref": "(Lk 11.9-13)"
     },
     {
       "verse": 8,
@@ -48,11 +51,15 @@
     },
     {
       "verse": 12,
-      "text": "“Ram katanna khou nangkhang meinun rui taanhlou kandiu khang kahaomeita kumma, nang rui meinun khang taanhlou tio; kalamtho mi hei kariak latdan ne khatni muzung nun tuang latdin ne."
+      "text": "“Ram katanna khou nangkhang meinun rui taanhlou kandiu khang kahaomeita kumma, nang rui meinun khang taanhlou tio; kalamtho mi hei kariak latdan ne khatni muzung nun tuang latdin ne.",
+      "heading": "Kachaek Riakdan",
+      "ref": "(Lk 6.31)"
     },
     {
       "verse": 13,
-      "text": "“Nrummei chaengmun khou gut ro; kalamtho amaan ni mei khou jailou nimei chaengmun tei tho dai ye khatni chaengluan tei chiu we. Kumna mi khou tei gutmei mei gei ye."
+      "text": "“Nrummei chaengmun khou gut ro; kalamtho amaan ni mei khou jailou nimei chaengmun tei tho dai ye khatni chaengluan tei chiu we. Kumna mi khou tei gutmei mei gei ye.",
+      "heading": "Nrummei Chaengmun",
+      "ref": "(Lk 13.24)"
     },
     {
       "verse": 14,
@@ -60,7 +67,9 @@
     },
     {
       "verse": 15,
-      "text": "“Guatmei muzung nun ta ramthai yo, kaniu rui lauziu gi phei piuna nangniu khou guang nge, tiki kaniu lung khou tho kadap-tari simei angiw nun ne."
+      "text": "“Guatmei muzung nun ta ramthai yo, kaniu rui lauziu gi phei piuna nangniu khou guang nge, tiki kaniu lung khou tho kadap-tari simei angiw nun ne.",
+      "heading": "Thingbang khatni Kathai",
+      "ref": "(Mt 12:33; Lk 6:43-45)"
     },
     {
       "verse": 16,
@@ -84,7 +93,9 @@
     },
     {
       "verse": 21,
-      "text": "“Ata ‘Poubaomei, Poubaomei’ tuna samei kathuina tei rui tingkao gwangdih khou gut ni tu ramme; tiki tingkao thang bammei Apu rui chunmei khou taanhmei na rui gut puni."
+      "text": "“Ata ‘Poubaomei, Poubaomei’ tuna samei kathuina tei rui tingkao gwangdih khou gut ni tu ramme; tiki tingkao thang bammei Apu rui chunmei khou taanhmei na rui gut puni.",
+      "heading": "Karana kata Guatmei",
+      "ref": "(Lk 6.46; 13.26-27)"
     },
     {
       "verse": 22,
@@ -96,7 +107,9 @@
     },
     {
       "verse": 24,
-      "text": "“Kum pui jaeng rui, thou kummei alat guai hei chulana taanh puimei kathui tei, taohdai ru khou kakai sumei ningtingmei pu kummei tei ye."
+      "text": "“Kum pui jaeng rui, thou kummei alat guai hei chulana taanh puimei kathui tei, taohdai ru khou kakai sumei ningtingmei pu kummei tei ye.",
+      "heading": "Chumeinun khatni Taanhmeinun",
+      "ref": "(Lk 6.47-49)"
     },
     {
       "verse": 25,
