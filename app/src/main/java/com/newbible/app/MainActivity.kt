@@ -292,7 +292,7 @@ fun FloatingNavigation(
     val mutedText = if (darkMode) Color(0xFFAAADA1) else Color(0xFF8C816B)
 
     Column(
-        modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 12.dp),
+        modifier.fillMaxWidth().padding(horizontal = 17.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Row(
@@ -322,7 +322,7 @@ fun FloatingNavigation(
                     else Color(0x80FFFCF2),
                     CircleShape
                 )
-                .padding(7.dp),
+                .padding(5.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -331,10 +331,10 @@ fun FloatingNavigation(
                 val interaction = remember { MutableInteractionSource() }
                 val pressed by interaction.collectIsPressedAsState()
                 val scale by animateFloatAsState(
-                    targetValue = if (pressed) 0.94f else 1f,
+                    targetValue = if (pressed) 0.85f else 1f,
                     animationSpec = spring(
-                        dampingRatio = 0.55f,
-                        stiffness = 420f
+                        dampingRatio = 0.30f,
+                        stiffness = 520f
                     ),
                     label = "organicNavPress"
                 )
@@ -352,7 +352,7 @@ fun FloatingNavigation(
                         .graphicsLayer {
                             scaleX = scale
                             scaleY = scale
-                            translationY = if (pressed) 2.dp.toPx() else 0f
+                            translationY = if (pressed) 3.dp.toPx() else 0f
                         }
                         .clip(CircleShape)
                         .background(pillColor)
@@ -373,12 +373,12 @@ fun FloatingNavigation(
                         }
                         .padding(top = 10.dp, bottom = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
-                    Text(icons[index], fontSize = 16.sp, color = tint)
+                    Text(icons[index], fontSize = 15.sp, color = tint)
                     Text(
                         label,
-                        fontSize = 11.sp,
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.Medium,
                         color = tint
                     )
@@ -1054,7 +1054,8 @@ fun SelectorDropdown(
         }
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.heightIn(max = 280.dp)
         ) {
             items.forEach { item ->
                 DropdownMenuItem(
