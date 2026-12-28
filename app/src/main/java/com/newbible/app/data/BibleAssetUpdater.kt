@@ -19,15 +19,24 @@ object BibleAssetUpdater {
                 tempFile.outputStream().use { out -> inp.copyTo(out) }
             }
 
+            if (tempFile.length() < 10000) {
+                throw IllegalStateException("Temp bible.db too small: ${tempFile.length()}")
+            }
+
             val sqlDb = database.openHelper.writableDatabase
             sqlDb.execSQL("ATTACH DATABASE ? AS newdb", arrayOf(tempFile.path))
             try {
                 database.withTransaction {
-                    sqlDb.execSQL("DELETE FROM verses")
                     sqlDb.execSQL(
-                        "INSERT INTO verses (translationId, bookId, chapter, verse, text, heading, ref) " +
+                        "INSERT OR REPLACE INTO verses (translationId, bookId, chapter, verse, text, heading, ref) " +
                         "SELECT translationId, bookId, chapter, verse, text, heading, ref FROM newdb.verses"
                     )
+                    val cur = sqlDb.query("SELECT COUNT(*) FROM verses")
+                    cur.use {
+                        it.moveToFirst()
+                        val count = it.getInt(0)
+                        if (count < 100) throw IllegalStateException("Post-update verses count: $count")
+                    }
                 }
             } finally {
                 sqlDb.execSQL("DETACH DATABASE newdb")
