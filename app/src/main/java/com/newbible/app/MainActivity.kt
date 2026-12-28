@@ -29,6 +29,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -77,6 +81,34 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+
+private object NavScrollState {
+    val visible = mutableStateOf(true)
+}
+
+@Composable
+private fun NavHideOnScrollValue(value: Int) {
+    var last by remember { mutableIntStateOf(0) }
+    LaunchedEffect(value) {
+        val d = value - last
+        if (d > 15) NavScrollState.visible.value = false
+        else if (d < -15) NavScrollState.visible.value = true
+        if (kotlin.math.abs(d) > 15) last = value
+    }
+}
+
+@Composable
+private fun NavHideOnScrollIndex(index: Int, offset: Int) {
+    var last by remember { mutableIntStateOf(0) }
+    LaunchedEffect(index, offset) {
+        val current = index * 100000 + offset
+        val d = current - last
+        if (d > 15) NavScrollState.visible.value = false
+        else if (d < -15) NavScrollState.visible.value = true
+        if (kotlin.math.abs(d) > 15) last = current
+    }
+}
+
 @Composable
 fun NewBibleApp() {
     val context = LocalContext.current
@@ -91,6 +123,7 @@ fun NewBibleApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
     var selectedBook by remember { mutableStateOf<Pair<String, Int>?>(null) }
     var selectedChapter by remember { mutableIntStateOf(0) }
+    LaunchedEffect(selectedTab, selectedBook, selectedChapter) { NavScrollState.visible.value = true }
 
     BackHandler(
         enabled = selectedTab != 0 || selectedBook != null || selectedChapter != 0
@@ -192,17 +225,23 @@ fun NewBibleApp() {
                     }
                 }
                 if (selectedTab != 3) {
-                    FloatingNavigation(
-                        hazeState = hazeState,
-                        darkMode = darkMode,
-                        selectedTab = selectedTab,
-                        onSelect = {
-                            selectedTab = it
-                            selectedBook = null
-                            selectedChapter = 0
-                        },
+                    AnimatedVisibility(
+                        visible = NavScrollState.visible.value,
+                        enter = fadeIn(animationSpec = tween(220)),
+                        exit = fadeOut(animationSpec = tween(220)),
                         modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp)
-                    )
+                    ) {
+                        FloatingNavigation(
+                            hazeState = hazeState,
+                            darkMode = darkMode,
+                            selectedTab = selectedTab,
+                            onSelect = {
+                                selectedTab = it
+                                selectedBook = null
+                                selectedChapter = 0
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -340,10 +379,12 @@ fun HomeScreen(
     val dividerColor = if (darkMode) Line.copy(alpha = 0.65f)
         else Color(0xFFD4CBB8)
 
+    val homeScroll = rememberScrollState()
+    NavHideOnScrollValue(homeScroll.value)
     Column(
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(homeScroll)
             .padding(horizontal = 22.dp)
             .padding(top = 44.dp),
         verticalArrangement = Arrangement.spacedBy(26.dp)
@@ -529,7 +570,10 @@ fun BibleLibraryScreen(onBookClick: (Pair<String, Int>) -> Unit) {
         }
         Spacer(Modifier.height(24.dp))
 
+        val bookListState = androidx.compose.foundation.lazy.rememberLazyListState()
+        NavHideOnScrollIndex(bookListState.firstVisibleItemIndex, bookListState.firstVisibleItemScrollOffset)
         androidx.compose.foundation.lazy.LazyColumn(
+            state = bookListState,
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 120.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
@@ -637,7 +681,10 @@ fun ChapterSelectionScreen(
         Text("${book.second} chapters", fontSize = 13.sp, color = Muted)
         Spacer(Modifier.height(25.dp))
 
+        val chapGridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
+        NavHideOnScrollIndex(chapGridState.firstVisibleItemIndex, chapGridState.firstVisibleItemScrollOffset)
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
+            state = chapGridState,
             columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(4),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 120.dp),
             modifier = Modifier.weight(1f),
@@ -691,10 +738,12 @@ fun BibleReaderScreen(
         }
     }
 
+    val readerScroll = rememberScrollState()
+    NavHideOnScrollValue(readerScroll.value)
     Column(
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(readerScroll)
             .padding(horizontal = 25.dp)
             .padding(top = 41.dp)
     ) {
@@ -974,8 +1023,10 @@ fun LibraryScreen(database: BibleDatabase, onOpenChapter: (Pair<String, Int>, In
     }
 
     val scheme = MaterialTheme.colorScheme
+    val libScroll = rememberScrollState()
+    NavHideOnScrollValue(libScroll.value)
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 22.dp, vertical = 30.dp),
+        Modifier.fillMaxSize().verticalScroll(libScroll).padding(horizontal = 22.dp, vertical = 30.dp),
         verticalArrangement = Arrangement.spacedBy(22.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
