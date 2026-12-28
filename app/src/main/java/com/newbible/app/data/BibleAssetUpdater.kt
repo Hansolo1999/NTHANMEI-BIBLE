@@ -1,6 +1,7 @@
 package com.newbible.app.data
 
 import android.content.Context
+import androidx.room.withTransaction
 import java.io.File
 
 object BibleAssetUpdater {
