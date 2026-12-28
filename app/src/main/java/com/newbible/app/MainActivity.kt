@@ -288,6 +288,15 @@ fun FloatingNavigation(
 
     val dockColor = if (darkMode) Color(0xFF292D25) else Color(0xFFE2DAC8)
     val activeColor = if (darkMode) Color(0xFF454B38) else Color(0xFFC9C0A8)
+
+    val barScale = remember { Animatable(1f) }
+    var tapCounter by remember { mutableIntStateOf(0) }
+    LaunchedEffect(tapCounter) {
+        if (tapCounter > 0) {
+            barScale.animateTo(0.94f, animationSpec = tween(70))
+            barScale.animateTo(1f, animationSpec = spring(dampingRatio = 0.30f, stiffness = 500f))
+        }
+    }
     val activeText = if (darkMode) Color(0xFFECEDE7) else Color(0xFF2F2A20)
     val mutedText = if (darkMode) Color(0xFFAAADA1) else Color(0xFF8C816B)
 
@@ -298,6 +307,10 @@ fun FloatingNavigation(
         Row(
             Modifier
                 .fillMaxWidth()
+                .graphicsLayer {
+                    scaleX = barScale.value
+                    scaleY = barScale.value
+                }
                 .shadow(
                     14.dp,
                     CircleShape,
@@ -369,6 +382,7 @@ fun FloatingNavigation(
                             indication = null
                         ) {
                             haptic.performHapticFeedback(HapticFeedbackType.KeyboardTap)
+                            tapCounter++
                             onSelect(index)
                         }
                         .padding(top = 10.dp, bottom = 8.dp),
