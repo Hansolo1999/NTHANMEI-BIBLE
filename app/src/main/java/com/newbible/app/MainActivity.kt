@@ -1089,14 +1089,15 @@ fun BibleReaderScreen(
                 }
             }
         } else {
-            Text(
-                "This chapter is not available yet.",
-                fontSize = 16.sp,
-                lineHeight = 25.sp,
-                color = Muted
-            )
+            item {
+                Text(
+                    "This chapter is not available yet.",
+                    fontSize = 16.sp,
+                    lineHeight = 25.sp,
+                    color = Muted
+                )
+            }
         }
-        Spacer(Modifier.height(120.dp))
     }
 }
 
