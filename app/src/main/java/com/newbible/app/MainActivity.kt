@@ -221,6 +221,10 @@ fun NewBibleApp() {
                                 chapter = selectedChapter,
                                 initialVerse = selectedVerse,
                                 database = database,
+                                onChapterChange = { newCh ->
+                                    selectedChapter = newCh
+                                    selectedVerse = 0
+                                },
                                 onBack = {
                                     selectedChapter = 0
                                     selectedVerse = 0
@@ -807,6 +811,7 @@ fun BibleReaderScreen(
     chapter: Int,
     initialVerse: Int,
     database: BibleDatabase,
+    onChapterChange: (Int) -> Unit,
     onBack: () -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -839,6 +844,7 @@ fun BibleReaderScreen(
         }
     }
 
+    Box(Modifier.fillMaxSize()) {
     androidx.compose.foundation.lazy.LazyColumn(
         state = listState,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 120.dp),
@@ -960,6 +966,58 @@ fun BibleReaderScreen(
                 )
             }
         }
+    }
+
+    // Floating chevrons
+    val canPrev = chapter > 1
+    val canNext = chapter < book.second
+    AnimatedVisibility(
+        visible = NavScrollState.visible.value,
+        enter = fadeIn(animationSpec = tween(220)),
+        exit = fadeOut(animationSpec = tween(220)),
+        modifier = Modifier.align(Alignment.CenterStart).padding(start = 8.dp)
+    ) {
+        if (canPrev) {
+            FloatingChevron(
+                symbol = "‹",
+                onClick = { onChapterChange(chapter - 1) }
+            )
+        }
+    }
+    AnimatedVisibility(
+        visible = NavScrollState.visible.value,
+        enter = fadeIn(animationSpec = tween(220)),
+        exit = fadeOut(animationSpec = tween(220)),
+        modifier = Modifier.align(Alignment.CenterEnd).padding(end = 8.dp)
+    ) {
+        if (canNext) {
+            FloatingChevron(
+                symbol = "›",
+                onClick = { onChapterChange(chapter + 1) }
+            )
+        }
+    }
+    }
+}
+
+@Composable
+fun FloatingChevron(symbol: String, onClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val haptic = LocalHapticFeedback.current
+    Box(
+        Modifier
+            .size(42.dp)
+            .shadow(8.dp, CircleShape)
+            .clip(CircleShape)
+            .background(scheme.surfaceVariant)
+            .border(1.dp, Line, CircleShape)
+            .clickable {
+                haptic.performHapticFeedback(HapticFeedbackType.KeyboardTap)
+                onClick()
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(symbol, fontSize = 26.sp, color = scheme.onSurface)
     }
 }
 
