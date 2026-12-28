@@ -43,6 +43,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -123,18 +128,23 @@ fun NewBibleApp() {
     var selectedTab by remember { mutableIntStateOf(0) }
     var selectedBook by remember { mutableStateOf<Pair<String, Int>?>(null) }
     var selectedChapter by remember { mutableIntStateOf(0) }
+    var selectedVerse by remember { mutableIntStateOf(0) }
     LaunchedEffect(selectedTab, selectedBook, selectedChapter) { NavScrollState.visible.value = true }
 
     BackHandler(
         enabled = selectedTab != 0 || selectedBook != null || selectedChapter != 0
     ) {
         when {
-            selectedTab == 1 && selectedChapter != 0 -> selectedChapter = 0
+            selectedTab == 1 && selectedChapter != 0 -> {
+                selectedChapter = 0
+                selectedVerse = 0
+            }
             selectedTab == 1 && selectedBook != null -> selectedBook = null
             selectedTab != 0 -> {
                 selectedTab = 0
                 selectedBook = null
                 selectedChapter = 0
+                selectedVerse = 0
             }
         }
     }
@@ -166,10 +176,17 @@ fun NewBibleApp() {
                     when (selectedTab) {
                         0 -> HomeScreen(
                             darkMode = darkMode,
+                            database = database,
                             onOpenBible = { selectedTab = 1 },
                             onOpenSettings = { selectedTab = 3 },
                             onToggleTheme = {
                                 scope.launch { preferences.setDarkMode(!darkMode) }
+                            },
+                            onOpenVerse = { book, ch, verse ->
+                                selectedBook = book
+                                selectedChapter = ch
+                                selectedVerse = verse
+                                selectedTab = 1
                             }
                         )
                         1 -> when {
@@ -181,6 +198,7 @@ fun NewBibleApp() {
                                 onBack = { selectedBook = null },
                                 onChapterClick = { chapter ->
                                     selectedChapter = chapter
+                                    selectedVerse = 0
                                     val index = EnglishBookNames.names.indexOf(selectedBook!!.first)
                                     if (index >= 0) {
                                         scope.launch {
@@ -201,8 +219,12 @@ fun NewBibleApp() {
                             else -> BibleReaderScreen(
                                 book = selectedBook!!,
                                 chapter = selectedChapter,
+                                initialVerse = selectedVerse,
                                 database = database,
-                                onBack = { selectedChapter = 0 }
+                                onBack = {
+                                    selectedChapter = 0
+                                    selectedVerse = 0
+                                }
                             )
                         }
                         2 -> LibraryScreen(
@@ -210,6 +232,7 @@ fun NewBibleApp() {
                             onOpenChapter = { book, chapter ->
                                 selectedBook = book
                                 selectedChapter = chapter
+                                selectedVerse = 0
                                 selectedTab = 1
                             }
                         )
@@ -365,11 +388,32 @@ fun FloatingNavigation(
 @Composable
 fun HomeScreen(
     darkMode: Boolean,
+    database: BibleDatabase,
     onOpenBible: () -> Unit,
     onOpenSettings: () -> Unit,
-    onToggleTheme: () -> Unit
+    onToggleTheme: () -> Unit,
+    onOpenVerse: (Pair<String, Int>, Int, Int) -> Unit
 ) {
     val scheme = MaterialTheme.colorScheme
+    val books = CatholicBookCatalog.books
+    val names = EnglishBookNames.names
+    var selBookName by remember { mutableStateOf("Genesis") }
+    var selChapter by remember { mutableIntStateOf(1) }
+    var selVerse by remember { mutableIntStateOf(1) }
+    var verseCount by remember { mutableIntStateOf(1) }
+    val selBookIdx = names.indexOf(selBookName)
+    val selChapterCount = if (selBookIdx >= 0) books[selBookIdx].chapterCount else 1
+    LaunchedEffect(selBookName, selChapter) {
+        val idx = names.indexOf(selBookName)
+        if (idx >= 0) {
+            verseCount = database.bibleDao().getVerseCount(
+                "RONGMEI-CATHOLIC",
+                books[idx].id,
+                selChapter
+            ).coerceAtLeast(1)
+            if (selVerse > verseCount) selVerse = 1
+        }
+    }
     val pebbleShape = RoundedCornerShape(
         topStart = 19.dp,
         topEnd = 16.dp,
@@ -435,6 +479,50 @@ fun HomeScreen(
                         color = Accent
                     )
                 }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SectionLabel("QUICK JUMP")
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                SelectorDropdown(
+                    label = selBookName,
+                    items = names,
+                    onSelect = {
+                        selBookName = it
+                        selChapter = 1
+                        selVerse = 1
+                    },
+                    modifier = Modifier.weight(1.5f)
+                )
+                SelectorDropdown(
+                    label = "Ch. $selChapter",
+                    items = (1..selChapterCount).map { it.toString() },
+                    onSelect = {
+                        selChapter = it.toInt()
+                        selVerse = 1
+                    },
+                    modifier = Modifier.weight(0.8f)
+                )
+                SelectorDropdown(
+                    label = "v. $selVerse",
+                    items = (1..verseCount).map { it.toString() },
+                    onSelect = {
+                        selVerse = it.toInt()
+                        val idx = names.indexOf(selBookName)
+                        if (idx >= 0) {
+                            onOpenVerse(
+                                selBookName to books[idx].chapterCount,
+                                selChapter,
+                                it.toInt()
+                            )
+                        }
+                    },
+                    modifier = Modifier.weight(0.8f)
+                )
             }
         }
 
@@ -717,6 +805,7 @@ fun ChapterSelectionScreen(
 fun BibleReaderScreen(
     book: Pair<String, Int>,
     chapter: Int,
+    initialVerse: Int,
     database: BibleDatabase,
     onBack: () -> Unit
 ) {
@@ -724,6 +813,155 @@ fun BibleReaderScreen(
     var verses by remember(book, chapter) {
         mutableStateOf<List<VerseEntity>>(emptyList())
     }
+
+    LaunchedEffect(database, book, chapter) {
+        val index = EnglishBookNames.names.indexOf(book.first)
+        verses = if (index >= 0) {
+            database.bibleDao().getChapter(
+                "RONGMEI-CATHOLIC",
+                CatholicBookCatalog.books[index].id,
+                chapter
+            )
+        } else {
+            emptyList()
+        }
+    }
+
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    NavHideOnScrollIndex(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
+
+    LaunchedEffect(verses, initialVerse) {
+        if (verses.isNotEmpty() && initialVerse > 0) {
+            val idx = verses.indexOfFirst { it.verse >= initialVerse }
+            if (idx >= 0) {
+                listState.scrollToItem(idx + 1)
+            }
+        }
+    }
+
+    androidx.compose.foundation.lazy.LazyColumn(
+        state = listState,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 120.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 25.dp)
+    ) {
+        item {
+            Column {
+                Spacer(Modifier.height(41.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "‹",
+                        fontSize = 32.sp,
+                        color = Accent,
+                        modifier = Modifier.clickable(onClick = onBack)
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Text("Chapters", fontSize = 15.sp, color = Muted)
+                }
+                Spacer(Modifier.height(45.dp))
+                Text(
+                    book.first,
+                    fontSize = 23.sp,
+                    color = Muted,
+                    fontFamily = FontFamily.Serif
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    chapter.toString(),
+                    fontSize = 64.sp,
+                    lineHeight = 70.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Ink,
+                    fontFamily = FontFamily.Serif
+                )
+                Spacer(Modifier.height(25.dp))
+                HorizontalDivider(color = Line)
+                Spacer(Modifier.height(35.dp))
+            }
+        }
+
+        if (verses.isNotEmpty()) {
+            items(verses) { verse ->
+                Column(Modifier.padding(vertical = 1.dp)) {
+                    if (!verse.heading.isNullOrBlank()) {
+                        Spacer(Modifier.height(30.dp))
+                        Row(
+                            modifier = Modifier.height(IntrinsicSize.Min),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Box(
+                                Modifier
+                                    .width(3.dp)
+                                    .fillMaxHeight()
+                                    .background(Accent)
+                            )
+                            Column {
+                                Text(
+                                    verse.heading,
+                                    fontSize = 18.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Ink,
+                                    fontFamily = FontFamily.Serif,
+                                    modifier = Modifier.padding(bottom = 4.dp)
+                                )
+                                if (!verse.ref.isNullOrBlank()) {
+                                    Text(
+                                        verse.ref,
+                                        fontSize = 13.sp,
+                                        fontStyle = FontStyle.Italic,
+                                        color = Muted,
+                                        fontFamily = FontFamily.Serif,
+                                        modifier = Modifier.padding(bottom = 8.dp)
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(4.dp))
+                    } else if (!verse.ref.isNullOrBlank()) {
+                        Text(
+                            verse.ref,
+                            fontSize = 13.sp,
+                            fontStyle = FontStyle.Italic,
+                            color = Muted,
+                            fontFamily = FontFamily.Serif,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+                    }
+                    Text(
+                        buildAnnotatedString {
+                            withStyle(
+                                SpanStyle(
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Accent,
+                                    baselineShift = BaselineShift.Superscript
+                                )
+                            ) {
+                                append(verse.verse.toString())
+                            }
+                            append("  ")
+                            append(verse.text)
+                        },
+                        fontSize = 18.sp,
+                        lineHeight = 30.sp,
+                        color = Ink,
+                        fontFamily = FontFamily.Serif
+                    )
+                }
+            }
+        } else {
+            item {
+                Text(
+                    "This chapter is not available yet.",
+                    fontSize = 16.sp,
+                    lineHeight = 25.sp,
+                    color = Muted
+                )
+            }
+        }
+    }
+}
 
     LaunchedEffect(database, book, chapter) {
         val index = EnglishBookNames.names.indexOf(book.first)
@@ -859,6 +1097,54 @@ fun BibleReaderScreen(
             )
         }
         Spacer(Modifier.height(120.dp))
+    }
+}
+
+@Composable
+fun SelectorDropdown(
+    label: String,
+    items: List<String>,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .border(1.dp, Line, RoundedCornerShape(14.dp))
+                .clickable { expanded = true }
+                .padding(horizontal = 12.dp, vertical = 11.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                label,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                color = Ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Text("▾", fontSize = 11.sp, color = Accent)
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            items.forEach { item ->
+                DropdownMenuItem(
+                    text = { Text(item, fontSize = 14.sp, color = Ink) },
+                    onClick = {
+                        onSelect(item)
+                        expanded = false
+                    }
+                )
+            }
+        }
     }
 }
 

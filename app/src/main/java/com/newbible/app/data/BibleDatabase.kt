@@ -90,6 +90,9 @@ interface BibleDao {
     @Query("SELECT * FROM verses WHERE translationId = :translationId AND bookId = :bookId AND chapter = :chapter ORDER BY verse")
     suspend fun getChapter(translationId: String, bookId: String, chapter: Int): List<VerseEntity>
 
+    @Query("SELECT COUNT(*) FROM verses WHERE translationId = :translationId AND bookId = :bookId AND chapter = :chapter")
+    suspend fun getVerseCount(translationId: String, bookId: String, chapter: Int): Int
+
     @Query("SELECT * FROM verses WHERE translationId = :translationId AND text LIKE '%' || :query || '%' LIMIT 100")
     suspend fun searchVerses(translationId: String, query: String): List<VerseEntity>
 
