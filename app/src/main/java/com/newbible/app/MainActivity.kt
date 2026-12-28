@@ -345,7 +345,7 @@ fun HomeScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp)
-            .padding(top = 44.dp, bottom = 115.dp),
+            .padding(top = 44.dp),
         verticalArrangement = Arrangement.spacedBy(26.dp)
     ) {
         Row(
@@ -464,6 +464,7 @@ fun HomeScreen(
                 color = dividerColor
             )
         }
+        Spacer(Modifier.height(120.dp))
     }
 }
 
@@ -495,7 +496,7 @@ fun BibleLibraryScreen(onBookClick: (Pair<String, Int>) -> Unit) {
         Modifier
             .fillMaxSize()
             .padding(horizontal = 22.dp)
-            .padding(top = 52.dp, bottom = 105.dp)
+            .padding(top = 52.dp)
     ) {
         Text("SCRIPTURE", fontSize = 10.sp, letterSpacing = 2.sp, color = Accent, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(7.dp))
@@ -529,6 +530,7 @@ fun BibleLibraryScreen(onBookClick: (Pair<String, Int>) -> Unit) {
         Spacer(Modifier.height(24.dp))
 
         androidx.compose.foundation.lazy.LazyColumn(
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 120.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             item {
@@ -612,7 +614,7 @@ fun ChapterSelectionScreen(
         Modifier
             .fillMaxSize()
             .padding(horizontal = 22.dp)
-            .padding(top = 41.dp, bottom = 110.dp)
+            .padding(top = 41.dp)
     ) {
         Row(
             Modifier.fillMaxWidth(),
@@ -637,6 +639,7 @@ fun ChapterSelectionScreen(
 
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
             columns = androidx.compose.foundation.lazy.grid.GridCells.Fixed(4),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 120.dp),
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -693,7 +696,7 @@ fun BibleReaderScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 25.dp)
-            .padding(top = 41.dp, bottom = 115.dp)
+            .padding(top = 41.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -806,6 +809,7 @@ fun BibleReaderScreen(
                 color = Muted
             )
         }
+        Spacer(Modifier.height(120.dp))
     }
 }
 
@@ -833,7 +837,7 @@ fun SettingsScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 22.dp)
-            .padding(top = 46.dp, bottom = 115.dp),
+            .padding(top = 46.dp),
         verticalArrangement = Arrangement.spacedBy(25.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -909,6 +913,7 @@ fun SettingsScreen(
                 Text("Version 1.0", fontSize = 11.sp, color = Muted)
             }
         }
+        Spacer(Modifier.height(120.dp))
     }
 }
 
