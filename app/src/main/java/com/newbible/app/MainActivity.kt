@@ -53,6 +53,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.BaselineShift
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -706,23 +708,17 @@ fun BibleReaderScreen(
 
         Spacer(Modifier.height(45.dp))
         Text(
-            "THE HOLY BIBLE",
-            fontSize = 10.sp,
-            letterSpacing = 2.sp,
-            fontWeight = FontWeight.Bold,
-            color = Accent
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(
             book.first,
             fontSize = 23.sp,
             color = Muted,
             fontFamily = FontFamily.Serif
         )
+        Spacer(Modifier.height(6.dp))
         Text(
-            "Chapter $chapter",
-            fontSize = 42.sp,
-            lineHeight = 49.sp,
+            chapter.toString(),
+            fontSize = 64.sp,
+            lineHeight = 70.sp,
+            fontWeight = FontWeight.Bold,
             color = Ink,
             fontFamily = FontFamily.Serif
         )
@@ -732,21 +728,44 @@ fun BibleReaderScreen(
         Spacer(Modifier.height(35.dp))
 
         if (verses.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 verses.forEach { verse ->
                     Column {
                         if (!verse.heading.isNullOrBlank()) {
-                            Spacer(Modifier.height(28.dp))
-                            Text(
-                                verse.heading,
-                                fontSize = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Ink,
-                                fontFamily = FontFamily.Serif,
-                                modifier = Modifier.padding(bottom = 4.dp)
-                            )
-                        }
-                        if (!verse.ref.isNullOrBlank()) {
+                            Spacer(Modifier.height(30.dp))
+                            Row(
+                                modifier = Modifier.height(IntrinsicSize.Min),
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Box(
+                                    Modifier
+                                        .width(3.dp)
+                                        .fillMaxHeight()
+                                        .background(Accent)
+                                )
+                                Column {
+                                    Text(
+                                        verse.heading,
+                                        fontSize = 18.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Ink,
+                                        fontFamily = FontFamily.Serif,
+                                        modifier = Modifier.padding(bottom = 4.dp)
+                                    )
+                                    if (!verse.ref.isNullOrBlank()) {
+                                        Text(
+                                            verse.ref,
+                                            fontSize = 13.sp,
+                                            fontStyle = FontStyle.Italic,
+                                            color = Muted,
+                                            fontFamily = FontFamily.Serif,
+                                            modifier = Modifier.padding(bottom = 8.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(Modifier.height(4.dp))
+                        } else if (!verse.ref.isNullOrBlank()) {
                             Text(
                                 verse.ref,
                                 fontSize = 13.sp,
