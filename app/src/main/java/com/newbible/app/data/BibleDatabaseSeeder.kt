@@ -2,11 +2,16 @@ package com.newbible.app.data
 
 import android.content.Context
 import androidx.room.withTransaction
-import org.json.JSONObject
 
 object BibleDatabaseSeeder {
 
-    suspend fun initialize(database: BibleDatabase, context: Context) {
+    suspend fun initialize(database: BibleDatabase, context: Context, prefs: AppPreferences) {
+        val stored = prefs.getBibleAssetVersion()
+        if (stored != BibleAssetUpdater.BIBLE_ASSET_VERSION) {
+            BibleAssetUpdater.performUpdate(database, context)
+            prefs.setBibleAssetVersion(BibleAssetUpdater.BIBLE_ASSET_VERSION)
+        }
+
         database.withTransaction {
             val dao = database.bibleDao()
 
@@ -33,33 +38,6 @@ object BibleDatabaseSeeder {
                     isAvailable = false
                 )
             )
-
-            for (chapter in 1..28) {
-                val existing = dao.getChapter("RONGMEI-CATHOLIC", "matthew", chapter)
-
-                if (existing.isEmpty()) {
-                    val assetName = "matthew_%02d.json".format(chapter)
-                    val json = context.assets.open(assetName)
-                        .bufferedReader()
-                        .use { it.readText() }
-
-                    val verses = JSONObject(json).getJSONArray("verses")
-                    val entities = (0 until verses.length()).map { index ->
-                        val verse = verses.getJSONObject(index)
-                        VerseEntity(
-                            translationId = "RONGMEI-CATHOLIC",
-                            bookId = "matthew",
-                            chapter = chapter,
-                            verse = verse.getInt("verse"),
-                            text = verse.getString("text"),
-                            heading = if (verse.has("heading")) verse.getString("heading") else null,
-                            ref = if (verse.has("ref")) verse.getString("ref") else null
-                        )
-                    }
-
-                    dao.insertVerses(entities)
-                }
-            }
         }
     }
 }

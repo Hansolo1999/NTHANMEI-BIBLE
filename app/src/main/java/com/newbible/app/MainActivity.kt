@@ -115,7 +115,7 @@ fun NewBibleApp() {
     val preferences = remember { AppPreferences(context) }
     val database = remember { BibleDatabase.getInstance(context) }
     LaunchedEffect(database) {
-        BibleDatabaseSeeder.initialize(database, context)
+        BibleDatabaseSeeder.initialize(database, context, preferences)
     }
     val darkMode by preferences.darkMode.collectAsState(initial = false)
     val scope = rememberCoroutineScope()
