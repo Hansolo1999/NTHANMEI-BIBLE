@@ -49,6 +49,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.BaselineShift
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -728,13 +732,14 @@ fun BibleReaderScreen(
         Spacer(Modifier.height(35.dp))
 
         if (verses.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(22.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 verses.forEach { verse ->
                     Column {
                         if (!verse.heading.isNullOrBlank()) {
+                            Spacer(Modifier.height(28.dp))
                             Text(
                                 verse.heading,
-                                fontSize = 17.sp,
+                                fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Ink,
                                 fontFamily = FontFamily.Serif,
@@ -748,29 +753,29 @@ fun BibleReaderScreen(
                                 fontStyle = FontStyle.Italic,
                                 color = Muted,
                                 fontFamily = FontFamily.Serif,
-                                modifier = Modifier.padding(bottom = 6.dp)
+                                modifier = Modifier.padding(bottom = 8.dp)
                             )
                         }
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalAlignment = Alignment.Top
-                        ) {
-                            Text(
-                                verse.verse.toString(),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Accent,
-                                modifier = Modifier.padding(top = 5.dp)
-                            )
-                            Text(
-                                verse.text,
-                                fontSize = 18.sp,
-                                lineHeight = 30.sp,
-                                color = Ink,
-                                fontFamily = FontFamily.Serif,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
+                        Text(
+                            buildAnnotatedString {
+                                withStyle(
+                                    SpanStyle(
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Accent,
+                                        baselineShift = BaselineShift.Superscript
+                                    )
+                                ) {
+                                    append(verse.verse.toString())
+                                }
+                                append("  ")
+                                append(verse.text)
+                            },
+                            fontSize = 18.sp,
+                            lineHeight = 30.sp,
+                            color = Ink,
+                            fontFamily = FontFamily.Serif
+                        )
                     }
                 }
             }
