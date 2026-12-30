@@ -96,10 +96,10 @@ interface BibleDao {
     @Query("SELECT * FROM verses WHERE translationId = :translationId AND text LIKE '%' || :query || '%' LIMIT 100")
     suspend fun searchVerses(translationId: String, query: String): List<VerseEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertTranslation(translation: TranslationEntity)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun insertBooks(books: List<BookEntity>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
