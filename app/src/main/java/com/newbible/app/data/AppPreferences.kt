@@ -3,6 +3,7 @@ package com.newbible.app.data
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -16,6 +17,7 @@ class AppPreferences(private val context: Context) {
     private val appLanguageKey = stringPreferencesKey("app_language")
     private val bibleTranslationKey = stringPreferencesKey("bible_translation")
     private val darkModeKey = booleanPreferencesKey("dark_mode")
+    private val readerFontScaleKey = floatPreferencesKey("reader_font_scale")
     private val bibleAssetVersionKey = intPreferencesKey("bible_asset_version")
 
     val appLanguage: Flow<String> = context.dataStore.data.map {
@@ -30,10 +32,25 @@ class AppPreferences(private val context: Context) {
         it[darkModeKey] ?: false
     }
 
+    val readerFontScale: Flow<Float> = context.dataStore.data.map {
+        (it[readerFontScaleKey] ?: 1f).coerceIn(READER_MIN_FONT_SCALE, READER_MAX_FONT_SCALE)
+    }
+
     suspend fun setDarkMode(enabled: Boolean) {
         context.dataStore.edit {
             it[darkModeKey] = enabled
         }
+    }
+
+    suspend fun setReaderFontScale(scale: Float) {
+        context.dataStore.edit {
+            it[readerFontScaleKey] = scale.coerceIn(READER_MIN_FONT_SCALE, READER_MAX_FONT_SCALE)
+        }
+    }
+
+    companion object {
+        const val READER_MIN_FONT_SCALE = 0.8f
+        const val READER_MAX_FONT_SCALE = 2.0f
     }
 
     suspend fun setAppLanguage(language: String) {

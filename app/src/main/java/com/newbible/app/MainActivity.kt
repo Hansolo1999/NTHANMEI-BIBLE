@@ -39,6 +39,12 @@ import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -846,6 +852,26 @@ fun BibleReaderScreen(
         }
     }
 
+    val context = LocalContext.current
+    val preferences = remember { AppPreferences(context) }
+    var fontScale by rememberSaveable { mutableFloatStateOf(1f) }
+    var fontScaleLoaded by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        fontScale = preferences.readerFontScale.first()
+        fontScaleLoaded = true
+    }
+    LaunchedEffect(fontScale, fontScaleLoaded) {
+        if (!fontScaleLoaded) return@LaunchedEffect
+        delay(250)
+        preferences.setReaderFontScale(fontScale)
+    }
+    val transformState = rememberTransformableState { zoomChange, _, _ ->
+        fontScale = (fontScale * zoomChange).coerceIn(
+            AppPreferences.READER_MIN_FONT_SCALE,
+            AppPreferences.READER_MAX_FONT_SCALE
+        )
+    }
+
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     NavHideOnScrollIndex(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
 
@@ -864,6 +890,7 @@ fun BibleReaderScreen(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 120.dp),
         modifier = Modifier
             .fillMaxSize()
+            .transformable(state = transformState, canPan = { false })
             .padding(horizontal = 25.dp)
     ) {
         item {
@@ -878,6 +905,11 @@ fun BibleReaderScreen(
                     )
                     Spacer(Modifier.width(12.dp))
                     Text("Chapters", fontSize = 15.sp, color = Muted)
+                    Spacer(Modifier.weight(1f))
+                    ReaderZoomControl(
+                        fontScale = fontScale,
+                        onScaleChange = { fontScale = it }
+                    )
                 }
                 Spacer(Modifier.height(45.dp))
                 Text(
@@ -905,7 +937,7 @@ fun BibleReaderScreen(
             items(verses) { verse ->
                 Column(Modifier.padding(vertical = 1.dp)) {
                     if (!verse.heading.isNullOrBlank()) {
-                        Spacer(Modifier.height(30.dp))
+                        Spacer(Modifier.height((30f * fontScale).dp))
                         Row(
                             modifier = Modifier.height(IntrinsicSize.Min),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -919,40 +951,40 @@ fun BibleReaderScreen(
                             Column {
                                 Text(
                                     verse.heading,
-                                    fontSize = 18.sp,
+                                    fontSize = (18f * fontScale).sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Ink,
                                     fontFamily = FontFamily.Serif,
-                                    modifier = Modifier.padding(bottom = 4.dp)
+                                    modifier = Modifier.padding(bottom = (4f * fontScale).dp)
                                 )
                                 if (!verse.ref.isNullOrBlank()) {
                                     Text(
                                         verse.ref,
-                                        fontSize = 13.sp,
+                                        fontSize = (13f * fontScale).sp,
                                         fontStyle = FontStyle.Italic,
                                         color = Muted,
                                         fontFamily = FontFamily.Serif,
-                                        modifier = Modifier.padding(bottom = 8.dp)
+                                        modifier = Modifier.padding(bottom = (8f * fontScale).dp)
                                     )
                                 }
                             }
                         }
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height((4f * fontScale).dp))
                     } else if (!verse.ref.isNullOrBlank()) {
                         Text(
                             verse.ref,
-                            fontSize = 13.sp,
+                            fontSize = (13f * fontScale).sp,
                             fontStyle = FontStyle.Italic,
                             color = Muted,
                             fontFamily = FontFamily.Serif,
-                            modifier = Modifier.padding(bottom = 8.dp)
+                            modifier = Modifier.padding(bottom = (8f * fontScale).dp)
                         )
                     }
                     Text(
                         buildAnnotatedString {
                             withStyle(
                                 SpanStyle(
-                                    fontSize = 11.sp,
+                                    fontSize = (11f * fontScale).sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Accent,
                                     baselineShift = BaselineShift.Superscript
@@ -963,8 +995,8 @@ fun BibleReaderScreen(
                             append("  ")
                             append(verse.text)
                         },
-                        fontSize = 18.sp,
-                        lineHeight = 30.sp,
+                        fontSize = (18f * fontScale).sp,
+                        lineHeight = (30f * fontScale).sp,
                         color = Ink,
                         fontFamily = FontFamily.Serif
                     )
@@ -974,8 +1006,8 @@ fun BibleReaderScreen(
             item {
                 Text(
                     "This chapter is not available yet.",
-                    fontSize = 16.sp,
-                    lineHeight = 25.sp,
+                    fontSize = (16f * fontScale).sp,
+                    lineHeight = (25f * fontScale).sp,
                     color = Muted
                 )
             }
@@ -1012,6 +1044,69 @@ fun BibleReaderScreen(
         }
     }
     }
+}
+
+@Composable
+fun ReaderZoomControl(
+    fontScale: Float,
+    onScaleChange: (Float) -> Unit
+) {
+    val haptic = LocalHapticFeedback.current
+    Row(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(Glass)
+            .border(1.dp, Line, CircleShape)
+            .padding(horizontal = 2.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ZoomStepButton(
+            label = "A−",
+            enabled = fontScale > AppPreferences.READER_MIN_FONT_SCALE + 0.001f
+        ) {
+            haptic.performHapticFeedback(HapticFeedbackType.KeyboardTap)
+            onScaleChange(
+                (fontScale - 0.1f).coerceAtLeast(AppPreferences.READER_MIN_FONT_SCALE)
+            )
+        }
+        Text(
+            text = "${(fontScale * 100).roundToInt()}%",
+            fontSize = 11.sp,
+            color = Muted,
+            modifier = Modifier
+                .clip(CircleShape)
+                .clickable(
+                    enabled = kotlin.math.abs(fontScale - 1f) > 0.01f
+                ) {
+                    haptic.performHapticFeedback(HapticFeedbackType.KeyboardTap)
+                    onScaleChange(1f)
+                }
+                .padding(horizontal = 6.dp, vertical = 7.dp)
+        )
+        ZoomStepButton(
+            label = "A+",
+            enabled = fontScale < AppPreferences.READER_MAX_FONT_SCALE - 0.001f
+        ) {
+            haptic.performHapticFeedback(HapticFeedbackType.KeyboardTap)
+            onScaleChange(
+                (fontScale + 0.1f).coerceAtMost(AppPreferences.READER_MAX_FONT_SCALE)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ZoomStepButton(label: String, enabled: Boolean, onClick: () -> Unit) {
+    Text(
+        text = label,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = if (enabled) Ink else Muted.copy(alpha = 0.45f),
+        modifier = Modifier
+            .clip(CircleShape)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 9.dp, vertical = 5.dp)
+    )
 }
 
 @Composable
